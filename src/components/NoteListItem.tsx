@@ -39,11 +39,12 @@ export default function NoteListItem(props: { id: string, text: string, createdA
     };
 
     return (
-        <div className="noteListItem" onClick={handleClick}>
-            <ReactMarkdown children ={truncatedText} />
-            <p>{formatDate(createdAt)}</p>
-        </div>
+    <div className="noteListItem" onClick={handleClick}>
+        <ReactMarkdown>{truncatedText}</ReactMarkdown>
+        <p>{formatDate(createdAt)}</p>
+    </div>
     );
+
 }
 
 NoteListItem.propTypes = {

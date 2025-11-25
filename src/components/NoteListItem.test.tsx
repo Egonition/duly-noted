@@ -1,0 +1,64 @@
+import React from 'react';
+import {render, screen, fireEvent} from '@testing-library/react';
+import { vi } from 'vitest';
+import NoteListItem from './NoteListItem';
+
+// Mock React Router's navigation
+const pushMock = vi.fn();
+vi.mock('react-router', () => ({
+    useHistory: () => ({
+        push: pushMock,
+    }),
+}));
+
+// Mocks NoteContext state selection
+const setSelectedNoteMock = vi.fn();
+vi.mock('../context/NoteContext', () => ({
+    useNoteContext: () => ({
+        setSelectedNote: setSelectedNoteMock,
+    }),
+}));
+
+describe('NoteListItem', () => {
+
+    beforeEach(() => {
+        pushMock.mockClear();
+        setSelectedNoteMock.mockClear();
+    });
+
+    // Render note text
+    it("renders the note text", () => {
+        render(<NoteListItem id="1" text="This is a test note" createdAt={new Date()} />);
+        expect(screen.getByText("This is a test note")).toBeInTheDocument();
+    });
+
+    // Render no note text placeholder
+    it("renders 'No note text' when text is empty", () => {
+        render(<NoteListItem id="1" text="   " createdAt={new Date()} />);
+        expect(screen.getByText("No note text")).toBeInTheDocument();
+    });
+
+    // Truncate long text
+    it("truncates text longer than 200 characters", () => {
+        const longText = "a".repeat(250);
+        render(<NoteListItem id="1" text={longText} createdAt={new Date()} />);
+        expect(screen.getByText(/\.{3}$/)).toBeInTheDocument(); // Ends with "..."
+    });
+
+    // Click behavior
+    it("calls setSelectedNote and navigates on click", () => {
+        render(<NoteListItem id="1" text="Clickable note" createdAt={new Date()} />);
+        const item = screen.getByText("Clickable note");
+        fireEvent.click(item);
+
+        expect(setSelectedNoteMock).toHaveBeenCalledWith("1", "Clickable note");
+        expect(pushMock).toHaveBeenCalledWith("/tab2/1");
+    });
+
+    // Date formatting
+    it("formats recent dates as relative time", () => {
+        const recentDate = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000); // 2 days ago
+        render(<NoteListItem id="1" text="Recent note" createdAt={recentDate} />);
+        expect(screen.getByText(/ago$/)).toBeInTheDocument(); // Ends with "ago"
+    });
+});
