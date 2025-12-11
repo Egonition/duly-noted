@@ -1,4 +1,6 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
+import { useQuery, useMutation } from "@apollo/client";
+import { GET_ALL_NOTES, CREATE_NOTE, UPDATE_NOTE, DELETE_NOTE } from "../graphql/notes";
 
 export interface Note {
     id: string;
@@ -41,6 +43,24 @@ export const NoteProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const [selectedNoteText, setSelectedNoteText] = useState("");
     const [isNewNote, setIsNewNote] = useState(false);
 
+    // ------------------
+    // LOAD NOTES ON MOUNT
+    // ------------------
+    const { data, refetch } = useQuery(GET_ALL_NOTES);
+
+    useEffect(() => {
+        if (data?.notes) {
+            setNotes(data.notes);
+        }
+    }, [data]);
+
+    // ------------------
+    // GRAPHQL MUTATIONS
+    // ------------------
+    const [createNoteMutation] = useMutation(CREATE_NOTE);
+    const [updateNoteMutation] = useMutation(UPDATE_NOTE);
+    const [deleteNoteMutation] = useMutation(DELETE_NOTE);
+
     const setSelectedNote = (id: string, text: string, isNew= false) => {
         setSelectedNoteId(id);
         setSelectedNoteText(text);
@@ -53,48 +73,113 @@ export const NoteProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setIsNewNote(false);
     }
 
-    const addNote = (text: string) => {
+    // ------------------
+    // ADD NOTE
+    // ------------------
+    const addNote = async (text: string) => {
         const trimmedText = text.trim();
         if (!trimmedText) return; // Prevent empty notes
 
-        const newNote: Note = {
-            id: (notes.length + 1).toString(),
-            text: trimmedText,
-            archived: false,
-            createdAt: new Date()
-        };
-        setNotes([...notes, newNote]);
+        clearNote(); // Clear any previous selection
+
+        await createNoteMutation({
+            variables: { note: { text: trimmedText, archived: false } }
+        });
+
+        const { data } = await refetch();
+        if (data?.notes) {
+            setNotes(data.notes);
+        }
+
+        // Select the newly created note
+        setSelectedNote(data.notes[data.notes.length - 1].id, trimmedText, true);
+    };
+
+    // ------------------
+    // UPDATE NOTE
+    // ------------------
+    const updateNote = async (id: string, text: string) => {
+        if (!id || text.trim().length === 0) return;
+
+        await updateNoteMutation({
+            variables: { id, note: { text } }
+        });
+
+        const { data } = await refetch();
+        if (data?.notes) {
+            setNotes(data.notes);
+        }
+
+        if (selectedNoteId === id) {
+            setSelectedNoteText(text);
+        }
     }
 
-    const updateNote = (id: string, text: string) => {
-        setNotes((prev) => prev.map(note => note.id === id ? { ...note, text } : note));
-    }
+    // ------------------
+    // DELETE NOTE
+    // ------------------
+    const deleteNote = async (id: string) => {
+        if (!id) return;
 
-    const deleteNote = (id: string) => {
-        setNotes((prev) => prev.filter((note) => note.id !== id));
+        await deleteNoteMutation({
+            variables: { id }
+        });
+
+        const { data } = await refetch();
+        if (data?.notes) {
+            setNotes(data.notes);
+        }
+
         if (selectedNoteId === id) {
             clearNote();
         }
     };
 
-    const archiveNote = (id: string) => {
-        setNotes(prev =>
-            prev.map(note =>
-                note.id === id ? {...note, archived: true } : note
-            )
-        );
+    // ------------------
+    // ARCHIVE NOTE
+    // ------------------
+    const archiveNote = async (id: string) => {
+        if (!id) return;
+
+        clearNote(); // Clear any previous selection
+
+        await updateNoteMutation({
+            variables: { id, note: { archived: true } }
+        });
+
+        const { data } = await refetch();
+        if (data?.notes) {
+            setNotes(data.notes);
+        }
+
         if (selectedNoteId === id) {
             clearNote();
         }
     };
 
-    const deletePermanently = (id: string) => {
-        setNotes(prev => prev.filter(note => note.id !== id));
+    // ------------------
+    // DELETE PERMANENTLY
+    // ------------------
+    const deletePermanently = async (id: string) => {
+        if (!id) return;
+
+        await deleteNoteMutation({
+            variables: { id }
+        });
+
+        const { data } = await refetch();
+        if (data?.notes) {
+            setNotes(data.notes);
+        }
+
         if (selectedNoteId === id) {
             clearNote();
         }
-    }
+    };
 
+    // ------------------
+    // PROVIDER
+    // ------------------
     return (
         <NoteContext.Provider value={{
             notes,

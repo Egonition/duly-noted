@@ -10,6 +10,9 @@ export default defineConfig({
     react(),
     legacy()
   ],
+  optimizeDeps: {
+    include: ['@apollo/client'],
+  },
   test: {
     globals: true,
     environment: 'jsdom',

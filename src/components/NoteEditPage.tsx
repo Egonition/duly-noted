@@ -25,6 +25,8 @@ export default function NoteEditPage() {
   useEffect(() => {
     if (isNewNote) setNoteText("");
     else setNoteText(selectedNoteText || "");
+
+    setShowDeleteAlert(false); // Reset delete alert on note change
   }, [selectedNoteText, isNewNote]);
 
   if (!selectedNoteId && !isNewNote) {

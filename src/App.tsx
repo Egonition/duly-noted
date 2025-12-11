@@ -15,6 +15,7 @@ import { ellipse, square, triangle } from 'ionicons/icons';
 import Tab1 from './pages/Tab1';
 import Tab2 from './pages/Tab2';
 import Tab3 from './pages/Tab3';
+import { ApolloClient, InMemoryCache, ApolloProvider } from '@apollo/client';
 import { NoteProvider, useNoteContext } from './context/NoteContext';
 import { useTranslation } from 'react-i18next';
 
@@ -49,6 +50,11 @@ import '@ionic/react/css/palettes/dark.system.css';
 import './theme/variables.css';
 
 setupIonicReact();
+
+const client = new ApolloClient({
+  uri: 'http://localhost:3030',
+  cache: new InMemoryCache()
+});
 
 const AppTabs: React.FC = () => {
   const { clearNote } = useNoteContext();
@@ -94,6 +100,7 @@ const AppTabs: React.FC = () => {
 
 const App: React.FC = () => {
   return (
+    <ApolloProvider client={client}>
      <IonApp>
         <IonReactRouter>
           <NoteProvider>
@@ -101,6 +108,7 @@ const App: React.FC = () => {
           </NoteProvider>
         </IonReactRouter>
       </IonApp>
+    </ApolloProvider>
   );
 };
 

@@ -1,10 +1,33 @@
 import cuid from "cuid";
+import fs from "fs/promises"
+const NOTES_FILE = "./notes.json";
 
-const savedNotes = [];
+async function readNotes() {
+    try {
+        const data = await fs.readFile(NOTES_FILE, "utf-8");
+        return JSON.parse(data);
+    } catch (error) {
+        console.error("Error loading notes:", error);
+        return [];
+    }
+}
+
+async function writeNotes(notes) {
+    try {
+        await fs.writeFile(NOTES_FILE, JSON.stringify(notes, null, 2), "utf-8");
+    } catch (error) {
+        console.error("Error writing notes:", error);
+        return [];
+    }
+}
 
 export default {
     Mutation: {
-        createNote(_, args){
+        // ----------------
+        // CREATE NOTE
+        // ----------------
+        createNote: async (_, args) =>{
+            const notes = await readNotes();
             const { note } = args;
             const newNote = { ...note };
 
@@ -21,62 +44,86 @@ export default {
                 newNote.archived = false;
             }
 
-            savedNotes.push(newNote);
+            notes.push(newNote);
+            await writeNotes(notes);
 
             return newNote;
         },
 
-        updatedNote(_, args) {
+        // ----------------
+        // UPDATE NOTE
+        // ----------------
+        updatedNote: async (_, args) => {
             const { id, note } = args;
+            const notes = await readNotes();
 
             // Find the note
-            const found = savedNotes.find((n) => n.id === id);
-            if (!found) {
-                throw new Error(`Note with id "${id}" not found`);
-            }
-
-            // Update the archived status if boolean
-            if (typeof note.archived === "boolean") {
-                found.archived = note.archived;
-            }
-
-            // Update the text if string
-            if (typeof note.text === "string") {
-                found.text = note.text;
-            }
-
-            return found;
-        },
-
-        deletedNote(_, args) {
-            const { id } = args;
-
-            const index = savedNotes.findIndex((n) => n.id === id);
+            const index = notes.findIndex((n) => n.id === id);
             if (index === -1) {
                 throw new Error(`Note with id "${id}" not found`);
             }
 
-            const deleted = savedNotes[index];
+            const updated = { ...notes[index] };
+
+            // Update the archived status if boolean
+            if (typeof note.archived === "boolean") {
+                updated.archived = note.archived;
+            }
+
+            // Update the text if string
+            if (typeof note.text === "string") {
+                updated.text = note.text;
+            }
+
+            notes[index] = updated;
+            await writeNotes(notes);
+
+            return updated;
+        },
+
+        // ----------------
+        // DELETE NOTE
+        // ----------------
+        deletedNote: async (_, args) => {
+            const { id } = args;
+            const notes = await readNotes();
+
+            const index = notes.findIndex((n) => n.id === id);
+            if (index === -1) {
+                throw new Error(`Note with id "${id}" not found`);
+            }
+
+            const deleted = notes[index];
 
             // Remove the note from the array
-            savedNotes.splice(index, 1);
+            notes.splice(index, 1);
+
+            await writeNotes(notes);
 
             return deleted;
         }
     },
 
     Query: {
-        note(_, args) {
-            return savedNotes.find((note) => note.id === args.id);
+        // ----------------
+        // GET SINGLE NOTE
+        // ----------------
+        note: async (_, args) => {
+            const notes = await readNotes();
+            return notes.find((note) => note.id === args.id);
         },
 
-        notes(_, args) {
+        // ----------------
+        // GET NOTES
+        // ----------------
+        notes: async (_, args) => {
+            const notes = await readNotes();
             const { includeArchived } = args || {};
 
             if (includeArchived === true) {
-                return savedNotes;
+                return notes;
             } else {
-                return savedNotes.filter(note => !note.archived);
+                return notes.filter(note => !note.archived);
             }
         }
     }
