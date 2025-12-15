@@ -21,6 +21,8 @@ export interface NoteContextType {
     deleteNote: (id: string) => void;
     archiveNote: (id: string) => void;
     deletePermanently: (id:string) => void;
+    shareNote: (note: Note) => void;
+    shareAllNotes: () => void;
 }
 
 export const NoteContext = createContext<NoteContextType>({
@@ -34,7 +36,9 @@ export const NoteContext = createContext<NoteContextType>({
     updateNote: () => { },
     deleteNote: () => { },
     archiveNote: () => { },
-    deletePermanently: () => { }
+    deletePermanently: () => { },
+    shareNote: () => { },
+    shareAllNotes: () => { },
 });
 
 export const NoteProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -178,6 +182,52 @@ export const NoteProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     // ------------------
+    // SHARE NOTE
+    // ------------------
+    const shareNote = async (note: Note) => {
+        if (!navigator.share) {
+            console.warn("Web Share API not supported in this browser.");
+            return;
+        }
+
+        try {
+            await navigator.share({
+                title: "Duly Noted - Share Note",
+                text: note.text,
+            });
+        } catch (error) {
+            console.error("Error sharing note:", error);
+        }
+    };
+
+    // ------------------
+    // SHARE ALL NOTES
+    // ------------------
+    const shareAllNotes = async () => {
+        if (!navigator.share) {
+            console.warn("Web Share API not supported in this browser.");
+            return;
+        }
+
+        const nonArchivedNotes = notes.filter(note => !note.archived);
+        if (nonArchivedNotes.length === 0) {
+            console.warn("No notes available to share.");
+            return;
+        }
+
+        const textToShare = nonArchivedNotes.map(note => note.text).join("\n");
+
+        try {
+            await navigator.share({
+                title: "Duly Noted - Share All Notes",
+                text: textToShare
+            });
+        } catch (error) {
+            console.error("Error sharing all notes:", error);
+        }
+    };
+
+    // ------------------
     // PROVIDER
     // ------------------
     return (
@@ -192,7 +242,9 @@ export const NoteProvider: React.FC<{ children: React.ReactNode }> = ({ children
             updateNote,
             deleteNote,
             archiveNote,
-            deletePermanently
+            deletePermanently,
+            shareNote,
+            shareAllNotes
         }}>
             {children}
         </NoteContext.Provider>

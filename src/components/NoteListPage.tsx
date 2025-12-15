@@ -3,7 +3,7 @@ import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonFab, IonFabBut
 import NoteListItem from './NoteListItem'; // make sure path is correct
 import { useNoteContext } from '../context/NoteContext';
 import { useHistory } from 'react-router';
-import { add } from 'ionicons/icons';
+import { add, shareOutline } from 'ionicons/icons';
 import { useTranslation } from 'react-i18next';
 
 interface NoteListPageProps {
@@ -12,7 +12,7 @@ interface NoteListPageProps {
 }
 
 const NoteListPage: React.FC<NoteListPageProps> = ({ notes }) => {
-  const { setSelectedNote } = useNoteContext();
+  const { setSelectedNote, shareAllNotes } = useNoteContext();
   const { t } = useTranslation();
   const history = useHistory();
 
@@ -71,10 +71,15 @@ const NoteListPage: React.FC<NoteListPageProps> = ({ notes }) => {
             ))
           )}
         </div>
-
         <IonFab horizontal='end' vertical='bottom' slot='fixed' style={{ bottom: '72px' }}>
           <IonFabButton onClick={handleAddNote}>
             <IonIcon icon={add} />
+          </IonFabButton>
+        </IonFab>
+
+        <IonFab horizontal="start" vertical="bottom" slot="fixed" style={{ bottom: '72px' }}>
+          <IonFabButton onClick={shareAllNotes}>
+            <IonIcon icon={shareOutline} />
           </IonFabButton>
         </IonFab>
       </IonContent>

@@ -41,7 +41,7 @@ export default function NoteListItem(props: { id: string, text: string, createdA
     return (
     <div className="noteListItem" onClick={handleClick}>
         <ReactMarkdown>{truncatedText}</ReactMarkdown>
-        <p>{formatDate(createdAt)}</p>
+        <p>Last updated: {formatDate(createdAt)}</p>
     </div>
     );
 

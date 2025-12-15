@@ -75,6 +75,10 @@ export default {
                 updated.text = note.text;
             }
 
+            // Update the updatedAt timestamp
+            const now = new Date();
+            updated.createdAt = now.toISOString();
+
             notes[index] = updated;
             await writeNotes(notes);
 

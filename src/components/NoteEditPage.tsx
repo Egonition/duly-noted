@@ -14,7 +14,8 @@ export default function NoteEditPage() {
     deleteNote,
     addNote,
     clearNote,
-    archiveNote
+    archiveNote,
+    shareNote
   } = useNoteContext();
 
   const [noteText, setNoteText] = useState("");
@@ -120,6 +121,26 @@ export default function NoteEditPage() {
               {t("delete")}
             </button>
           </>
+        )}
+
+        {selectedNoteId && (
+          <button
+            onClick={() => {
+              const note = notes.find(n => n.id === selectedNoteId);
+              if (note) shareNote(note);
+            }}
+            style={{
+              flex: 1,
+              padding: '12px',
+              borderRadius: '8px',
+              background: '#5260ff',
+              color: '#fff',
+              border: 'none',
+              cursor: 'pointer'
+            }}
+          >
+            {t("Share")}
+          </button>
         )}
       </div>
 
