@@ -1,6 +1,6 @@
-import React from 'react';
 import {render, screen, fireEvent} from '@testing-library/react';
-import { vi } from 'vitest';
+import { describe, beforeEach, it, expect, vi } from 'vitest';
+import '@testing-library/jest-dom/vitest';
 import NoteListItem from './NoteListItem';
 
 // Mock React Router's navigation

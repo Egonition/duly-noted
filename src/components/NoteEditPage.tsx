@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { IonAlert } from '@ionic/react';
 import { useNoteContext } from '../context/NoteContext';
 import { useHistory } from 'react-router';

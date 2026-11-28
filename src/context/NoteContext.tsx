@@ -251,5 +251,4 @@ export const NoteProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
 };
 
-/* eslint-disable react-refresh/only-export-components */
-export const useNoteContext = () => useContext(NoteContext)
+export const useNoteContext = () => useContext(NoteContext);

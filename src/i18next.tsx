@@ -10,7 +10,7 @@ const i18nInstance = i18next
 i18nInstance.init({
     resources,
     fallbackLng: "en",
-    interpolate: { escapeValue: false }
+    interpolation: { escapeValue: false }
 });
 
 export default i18nInstance;
