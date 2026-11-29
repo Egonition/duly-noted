@@ -15,7 +15,12 @@ import { ellipse, square, triangle } from 'ionicons/icons';
 import Tab1 from './pages/Tab1';
 import Tab2 from './pages/Tab2';
 import Tab3 from './pages/Tab3';
-import { ApolloClient, InMemoryCache, ApolloProvider } from '@apollo/client';
+import {
+  ApolloClient,
+  InMemoryCache,
+  ApolloProvider,
+  HttpLink
+} from '@apollo/client';
 import { NoteProvider, useNoteContext } from './context/NoteContext';
 import { useTranslation } from 'react-i18next';
 
@@ -52,7 +57,9 @@ import './theme/variables.css';
 setupIonicReact();
 
 const client = new ApolloClient({
-  uri: 'http://localhost:3030',
+  link: new HttpLink({
+    uri: 'http://localhost:3030'
+  }),
   cache: new InMemoryCache()
 });
 
