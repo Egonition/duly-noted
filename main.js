@@ -1,15 +1,23 @@
-import Apollo from "apollo-server";
-import importAsString from "import-as-string";
+import { ApolloServer } from "@apollo/server";
+import { startStandaloneServer } from "@apollo/server/standalone";
+import { readFile } from "node:fs/promises";
 import resolvers from "./resolvers.js";
-const schema = importAsString("./schema.graphql");
 
-const { ApolloServer } = Apollo;
+const typeDefs = await readFile(
+    new URL("./schema.graphql", import.meta.url),
+    "utf-8"
+);
 
 const server = new ApolloServer({
+    typeDefs,
     resolvers,
-    typeDefs: schema,
 });
 
-server.listen({ port: 3030 }).then((result) => {
-    console.log(`Server running at ${result.url}`);
+const { url } = await startStandaloneServer(server, {
+    listen: {
+        port: 3030,
+        host: "127.0.0.1",
+    },
 });
+
+console.log(`Server running at ${url}`);
