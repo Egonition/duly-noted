@@ -1,12 +1,12 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { useQuery, useMutation } from "@apollo/client";
+import { useQuery, useMutation } from "@apollo/client/react";
 import { GET_ALL_NOTES, CREATE_NOTE, UPDATE_NOTE, DELETE_NOTE } from "../graphql/notes";
 
 export interface Note {
     id: string;
     text: string;
     archived: boolean;
-    createdAt: Date;
+    createdAt: string | Date;
 }
 
 export interface NoteContextType {
@@ -96,7 +96,10 @@ export const NoteProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
 
         // Select the newly created note
-        setSelectedNote(data.notes[data.notes.length - 1].id, trimmedText, true);
+        const latestNote = data?.notes?.at(-1);
+        if (latestNote) {
+            setSelectedNote(latestNote.id, trimmedText, true);
+        }
     };
 
     // ------------------

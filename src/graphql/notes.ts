@@ -1,54 +1,65 @@
 import { gql } from "@apollo/client";
+import type { TypedDocumentNode } from "@apollo/client";
 
-// ---------------------------------------------
-// GET ALL NOTES
-// ---------------------------------------------
-export const GET_ALL_NOTES = gql`
-  query GetAllNotes {
-    notes(includeArchived: true) {
-      id
-      text
-      archived
-      createdAt
+import type {
+    GetAllNotesData,
+    CreateNoteData,
+    CreateNoteVariables,
+    UpdateNoteData,
+    UpdateNoteVariables,
+    DeleteNoteData,
+    DeleteNoteVariables,
+} from "./types";
+
+export const GET_ALL_NOTES: TypedDocumentNode<
+    GetAllNotesData,
+    Record<string, never>
+> = gql`
+    query GetAllNotes {
+        notes(includeArchived: true) {
+            id
+            text
+            archived
+            createdAt
+        }
     }
-  }
 `;
 
-// ---------------------------------------------
-// CREATE NOTE
-// ---------------------------------------------
-export const CREATE_NOTE = gql`
-  mutation CreateNote($note: CreateNoteInput!) {
-    createNote(note: $note) {
-      id
-      text
-      archived
-      createdAt
+export const CREATE_NOTE: TypedDocumentNode<
+    CreateNoteData,
+    CreateNoteVariables
+> = gql`
+    mutation CreateNote($note: CreateNoteInput!) {
+        createNote(note: $note) {
+            id
+            text
+            archived
+            createdAt
+        }
     }
-  }
 `;
 
-// ---------------------------------------------
-// UPDATE NOTE
-// ---------------------------------------------
-export const UPDATE_NOTE = gql`
-  mutation UpdateNote($id: ID!, $note: UpdateNoteInput!) {
-    updatedNote(id: $id, note: $note) {
-      id
-      text
-      archived
-      createdAt
+export const UPDATE_NOTE: TypedDocumentNode<
+    UpdateNoteData,
+    UpdateNoteVariables
+> = gql`
+    mutation UpdateNote($id: ID!, $note: UpdateNoteInput!) {
+        updatedNote(id: $id, note: $note) {
+            id
+            text
+            archived
+            createdAt
+        }
     }
-  }
 `;
 
-// ---------------------------------------------
-// DELETE NOTE
-// ---------------------------------------------
-export const DELETE_NOTE = gql`
-  mutation DeleteNote($id: ID!) {
-    deletedNote(id: $id) {
-      id
+export const DELETE_NOTE: TypedDocumentNode<
+    DeleteNoteData,
+    DeleteNoteVariables
+> = gql`
+    mutation DeleteNote($id: ID!) {
+        deletedNote(id: $id) {
+            id
+        }
     }
-  }
 `;

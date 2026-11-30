@@ -16,11 +16,11 @@ import Tab1 from './pages/Tab1';
 import Tab2 from './pages/Tab2';
 import Tab3 from './pages/Tab3';
 import {
-  ApolloClient,
-  InMemoryCache,
-  ApolloProvider,
-  HttpLink
-} from '@apollo/client';
+    ApolloClient,
+    InMemoryCache,
+    HttpLink,
+} from "@apollo/client";
+import { ApolloProvider } from "@apollo/client/react";
 import { NoteProvider, useNoteContext } from './context/NoteContext';
 import { useTranslation } from 'react-i18next';
 

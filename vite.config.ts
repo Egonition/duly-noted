@@ -11,7 +11,10 @@ export default defineConfig({
     legacy()
   ],
   optimizeDeps: {
-    include: ['@apollo/client'],
+      include: [
+          "@apollo/client",
+          "@apollo/client/react",
+      ],
   },
   test: {
     globals: true,
