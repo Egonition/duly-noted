@@ -1,6 +1,26 @@
-describe('My First Test', () => {
-  it('Visits the app root url', () => {
-    cy.visit('/')
-    cy.contains('ion-content', 'Tab 1 page')
-  })
-})
+describe('Duly Noted', () => {
+  it('loads the application and redirects to the notes page', () => {
+    cy.visit('/');
+
+    cy.location('pathname').should('eq', '/tab1');
+
+    cy.get('ion-app').should('exist');
+
+    cy.get('ion-tab-bar').should('be.visible');
+
+    cy.get('ion-tab-button[tab="tab1"]')
+      .should('be.visible')
+      .and('contain.text', 'Notes');
+
+    cy.get('ion-tab-button[tab="tab2"]')
+      .should('be.visible')
+      .and('contain.text', 'Edit');
+
+    cy.get('ion-tab-button[tab="tab3"]')
+      .should('be.visible')
+      .and('contain.text', 'Archived');
+
+    cy.get('ion-tab-bar')
+      .should('have.attr', 'selected-tab', 'tab1');
+  });
+});
