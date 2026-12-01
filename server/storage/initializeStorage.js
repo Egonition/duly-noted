@@ -1,4 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
+import { readNotes } from "./noteRepository.js";
 
 const DATA_DIRECTORY = new URL("../data/", import.meta.url);
 const NOTES_FILE = new URL("notes.json", DATA_DIRECTORY);
@@ -18,4 +19,8 @@ export async function initializeStorage() {
             throw error;
         }
     }
+
+    await readNotes();
+
+    console.log("Note storage validated.");
 }
