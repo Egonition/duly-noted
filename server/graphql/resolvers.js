@@ -1,114 +1,99 @@
 import cuid from "cuid";
-import { readNotes, writeNotes } from "../storage/noteRepository.js";
+import {
+    readNotes,
+    mutateNotes,
+} from "../storage/noteRepository.js";
 
 export default {
     Mutation: {
-        // ----------------
-        // CREATE NOTE
-        // ----------------
-        createNote: async (_, args) =>{
-            const notes = await readNotes();
-            const { note } = args;
-            const newNote = { ...note };
+        createNote: async (_, args) => {
+            return mutateNotes((notes) => {
+                const { note } = args;
+                const newNote = { ...note };
 
-            if (!newNote.id) {
-                newNote.id = cuid();
-            }
+                if (!newNote.id) {
+                    newNote.id = cuid();
+                }
 
-            if (!newNote.createdAt) {
-                const now = new Date();
-                newNote.createdAt = now.toISOString();
-            }
+                if (!newNote.createdAt) {
+                    newNote.createdAt = new Date().toISOString();
+                }
 
-            if(typeof newNote.archived !== "boolean") {
-                newNote.archived = false;
-            }
+                if (typeof newNote.archived !== "boolean") {
+                    newNote.archived = false;
+                }
 
-            notes.push(newNote);
-            await writeNotes(notes);
+                notes.push(newNote);
 
-            return newNote;
+                return newNote;
+            });
         },
 
-        // ----------------
-        // UPDATE NOTE
-        // ----------------
         updatedNote: async (_, args) => {
-            const { id, note } = args;
-            const notes = await readNotes();
+            return mutateNotes((notes) => {
+                const { id, note } = args;
 
-            // Find the note
-            const index = notes.findIndex((n) => n.id === id);
-            if (index === -1) {
-                throw new Error(`Note with id "${id}" not found`);
-            }
+                const index = notes.findIndex(
+                    (existingNote) => existingNote.id === id
+                );
 
-            const updated = { ...notes[index] };
+                if (index === -1) {
+                    throw new Error(`Note with id "${id}" not found`);
+                }
 
-            // Update the archived status if boolean
-            if (typeof note.archived === "boolean") {
-                updated.archived = note.archived;
-            }
+                const updated = { ...notes[index] };
 
-            // Update the text if string
-            if (typeof note.text === "string") {
-                updated.text = note.text;
-            }
+                if (typeof note.archived === "boolean") {
+                    updated.archived = note.archived;
+                }
 
-            // Update the updatedAt timestamp
-            const now = new Date();
-            updated.createdAt = now.toISOString();
+                if (typeof note.text === "string") {
+                    updated.text = note.text;
+                }
 
-            notes[index] = updated;
-            await writeNotes(notes);
+                updated.createdAt = new Date().toISOString();
 
-            return updated;
+                notes[index] = updated;
+
+                return updated;
+            });
         },
 
-        // ----------------
-        // DELETE NOTE
-        // ----------------
         deletedNote: async (_, args) => {
-            const { id } = args;
-            const notes = await readNotes();
+            return mutateNotes((notes) => {
+                const { id } = args;
 
-            const index = notes.findIndex((n) => n.id === id);
-            if (index === -1) {
-                throw new Error(`Note with id "${id}" not found`);
-            }
+                const index = notes.findIndex(
+                    (note) => note.id === id
+                );
 
-            const deleted = notes[index];
+                if (index === -1) {
+                    throw new Error(`Note with id "${id}" not found`);
+                }
 
-            // Remove the note from the array
-            notes.splice(index, 1);
+                const [deleted] = notes.splice(index, 1);
 
-            await writeNotes(notes);
-
-            return deleted;
-        }
+                return deleted;
+            });
+        },
     },
 
     Query: {
-        // ----------------
-        // GET SINGLE NOTE
-        // ----------------
         note: async (_, args) => {
             const notes = await readNotes();
+
             return notes.find((note) => note.id === args.id);
         },
 
-        // ----------------
-        // GET NOTES
-        // ----------------
         notes: async (_, args) => {
             const notes = await readNotes();
             const { includeArchived } = args || {};
 
             if (includeArchived === true) {
                 return notes;
-            } else {
-                return notes.filter(note => !note.archived);
             }
-        }
-    }
+
+            return notes.filter((note) => !note.archived);
+        },
+    },
 };

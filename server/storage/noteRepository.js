@@ -10,6 +10,8 @@ import { validateNotes } from "./validateNotes.js";
 const DATA_DIRECTORY = new URL("../data/", import.meta.url);
 const NOTES_FILE = new URL("notes.json", DATA_DIRECTORY);
 
+let mutationQueue = Promise.resolve();
+
 export async function readNotes() {
     try {
         const data = await readFile(NOTES_FILE, "utf-8");
@@ -23,7 +25,7 @@ export async function readNotes() {
     }
 }
 
-export async function writeNotes(notes) {
+async function writeNotes(notes) {
     validateNotes(notes);
 
     const temporaryFile = new URL(
@@ -57,4 +59,19 @@ export async function writeNotes(notes) {
             cause: error,
         });
     }
+}
+
+export function mutateNotes(mutation) {
+    const operation = mutationQueue.then(async () => {
+        const notes = await readNotes();
+        const result = await mutation(notes);
+
+        await writeNotes(notes);
+
+        return result;
+    });
+
+    mutationQueue = operation.catch(() => {});
+
+    return operation;
 }
