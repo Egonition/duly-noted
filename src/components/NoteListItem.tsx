@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { useHistory } from 'react-router';
+import { useNavigate } from 'react-router-dom';
 import { useNoteContext } from '../context/NoteContext';
 import dayjs from 'dayjs';
 import relativeTime from "dayjs/plugin/relativeTime";
@@ -21,7 +21,7 @@ function formatDate(date: Date | string): string {
 
 export default function NoteListItem(props: { id: string, text: string, createdAt: Date | string, onClick?: () => void}){
     const { id, text, createdAt } = props;
-    const history = useHistory();
+    const navigate = useNavigate();
     const { setSelectedNote } = useNoteContext();
 
     // Show "No note text" if empty or whitespace
@@ -35,7 +35,7 @@ export default function NoteListItem(props: { id: string, text: string, createdA
     const handleClick = (event: React.MouseEvent) => {
         event.preventDefault();
         setSelectedNote(id, text);
-        history.push(`/tab2/${id}`);
+        navigate(`/tab2/${id}`);
     };
 
     return (

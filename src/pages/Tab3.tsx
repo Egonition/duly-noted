@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonAlert, IonButton } from '@ionic/react';
 import { useNoteContext } from '../context/NoteContext';
-import { useHistory } from 'react-router';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 export default function Tab3() {
   const { notes, deletePermanently, setSelectedNote } = useNoteContext();
-  const history = useHistory();
+  const navigate = useNavigate();
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
   const [noteToDelete, setNoteToDelete] = useState<string | null>(null);
   const { t } = useTranslation();
@@ -23,7 +23,7 @@ export default function Tab3() {
 
   const handleSelectNote = (noteId: string, noteText: string) => {
     setSelectedNote(noteId, noteText, false);
-    history.push('/tab2');
+    navigate('/tab2');
   };
 
   return (

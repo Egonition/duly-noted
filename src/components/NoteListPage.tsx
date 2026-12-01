@@ -2,7 +2,7 @@ import React from 'react';
 import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonFab, IonFabButton, IonIcon } from '@ionic/react';
 import NoteListItem from './NoteListItem'; // make sure path is correct
 import { useNoteContext } from '../context/NoteContext';
-import { useHistory } from 'react-router';
+import { useNavigate } from 'react-router-dom';
 import { add, shareOutline } from 'ionicons/icons';
 import { useTranslation } from 'react-i18next';
 
@@ -14,16 +14,16 @@ interface NoteListPageProps {
 const NoteListPage: React.FC<NoteListPageProps> = ({ notes }) => {
   const { setSelectedNote, shareAllNotes } = useNoteContext();
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const handleAddNote = () => {
     setSelectedNote("", "", true);
-    history.push('/tab2');
+    navigate('/tab2');
   };
 
   const handleSelectNote = (noteId: string, noteText: string) => {
     setSelectedNote(noteId, noteText, false);
-    history.push('/tab2');
+    navigate('/tab2');
   };
 
   return (

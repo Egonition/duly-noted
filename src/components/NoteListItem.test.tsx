@@ -4,11 +4,10 @@ import '@testing-library/jest-dom/vitest';
 import NoteListItem from './NoteListItem';
 
 // Mock React Router's navigation
-const pushMock = vi.fn();
-vi.mock('react-router', () => ({
-    useHistory: () => ({
-        push: pushMock,
-    }),
+const navigateMock = vi.fn();
+
+vi.mock('react-router-dom', () => ({
+    useNavigate: () => navigateMock,
 }));
 
 // Mocks NoteContext state selection
@@ -22,7 +21,7 @@ vi.mock('../context/NoteContext', () => ({
 describe('NoteListItem', () => {
 
     beforeEach(() => {
-        pushMock.mockClear();
+        navigateMock.mockClear();
         setSelectedNoteMock.mockClear();
     });
 
@@ -52,7 +51,7 @@ describe('NoteListItem', () => {
         fireEvent.click(item);
 
         expect(setSelectedNoteMock).toHaveBeenCalledWith("1", "Clickable note");
-        expect(pushMock).toHaveBeenCalledWith("/tab2/1");
+        expect(navigateMock).toHaveBeenCalledWith("/tab2/1");
     });
 
     // Date formatting

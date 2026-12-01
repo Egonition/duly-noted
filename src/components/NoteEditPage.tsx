@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { IonAlert } from '@ionic/react';
 import { useNoteContext } from '../context/NoteContext';
-import { useHistory } from 'react-router';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 export default function NoteEditPage() {
@@ -20,7 +20,7 @@ export default function NoteEditPage() {
 
   const [noteText, setNoteText] = useState("");
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
-  const history = useHistory();
+  const navigate = useNavigate();
   const { t } = useTranslation();
 
   useEffect(() => {
@@ -40,7 +40,7 @@ export default function NoteEditPage() {
 
   const goBack = () => {
     clearNote();
-    history.push('/tab1');
+    navigate('/tab1');
   };
 
   const handleSave = () => {
@@ -59,7 +59,7 @@ export default function NoteEditPage() {
   const handleArchive = () => {
     if (selectedNoteId) archiveNote(selectedNoteId);
     clearNote();
-    history.push('/tab3');
+    navigate('/tab3');
   };
 
   return (

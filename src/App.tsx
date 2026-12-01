@@ -1,5 +1,5 @@
 import React from 'react';
-import { Redirect, Route } from 'react-router-dom';
+import { Navigate, Route } from 'react-router-dom';
 import {
   IonApp,
   IonIcon,
@@ -34,7 +34,6 @@ import '@ionic/react/css/typography.css';
 
 /* Optional CSS utils that can be commented out */
 import '@ionic/react/css/padding.css';
-import '@ionic/react/css/float-elements.css';
 import '@ionic/react/css/text-alignment.css';
 import '@ionic/react/css/text-transformation.css';
 import '@ionic/react/css/flex-utils.css';
@@ -70,21 +69,11 @@ const AppTabs: React.FC = () => {
   return (
     <IonTabs>
       <IonRouterOutlet>
-        <Route exact path="/tab1">
-          <Tab1 />
-        </Route>
-        <Route exact path="/tab2/:id">
-          <Tab2 />
-        </Route>
-        <Route exact path="/tab2">
-          <Tab2 />
-        </Route>
-        <Route path="/tab3">
-          <Tab3 />
-        </Route>
-        <Route exact path="/">
-          <Redirect to="/tab1" />
-        </Route>
+        <Route path="/tab1" element={<Tab1 />} />
+        <Route path="/tab2/:id" element={<Tab2 />} />
+        <Route path="/tab2" element={<Tab2 />} />
+        <Route path="/tab3" element={<Tab3 />} />
+        <Route path="/" element={<Navigate to="/tab1" replace />} />
       </IonRouterOutlet>
 
       <IonTabBar slot="bottom">
@@ -109,7 +98,12 @@ const App: React.FC = () => {
   return (
     <ApolloProvider client={client}>
      <IonApp>
-        <IonReactRouter>
+        <IonReactRouter
+          future={{
+            v7_startTransition: true,
+            v7_relativeSplatPath: true,
+          }}
+        >
           <NoteProvider>
             <AppTabs />
           </NoteProvider>

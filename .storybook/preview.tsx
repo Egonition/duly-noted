@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Preview } from '@storybook/react-vite'
 import { IonApp } from '@ionic/react';
+import { MemoryRouter } from "react-router-dom";
 
 // Default CSS
 import '@ionic/react/css/core.css';
@@ -23,11 +24,18 @@ const preview: Preview = {
 };
 
 export const decorators = [
-  (StoryFn: () => React.ReactNode) => (
-    <IonApp>
-      {StoryFn()}
-    </IonApp>
-  ),
+    (StoryFn: () => React.ReactNode) => (
+        <MemoryRouter
+          future={{
+            v7_startTransition: true,
+            v7_relativeSplatPath: true,
+          }}
+        >
+            <IonApp>
+                {StoryFn()}
+            </IonApp>
+        </MemoryRouter>
+    ),
 ];
 
 export default preview;
