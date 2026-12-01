@@ -35,3 +35,6 @@ storybook-static
 
 # TypeScript build information
 *.tsbuildinfo
+
+# Generated bundle analysis reports
+reports/
