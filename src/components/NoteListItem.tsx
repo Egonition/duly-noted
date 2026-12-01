@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useNoteContext } from '../context/NoteContext';
+import { useNoteContext } from '../context/useNoteContext';
 import dayjs from 'dayjs';
 import relativeTime from "dayjs/plugin/relativeTime";
 import ReactMarkdown from 'react-markdown';

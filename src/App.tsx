@@ -21,7 +21,8 @@ import {
     HttpLink,
 } from "@apollo/client";
 import { ApolloProvider } from "@apollo/client/react";
-import { NoteProvider, useNoteContext } from './context/NoteContext';
+import { NoteProvider } from './context/NoteProvider';
+import { useNoteContext } from './context/useNoteContext';
 import { useTranslation } from 'react-i18next';
 
 /* Core CSS required for Ionic components to work properly */

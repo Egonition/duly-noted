@@ -1,7 +1,7 @@
 import React from 'react';
 import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonFab, IonFabButton, IonIcon } from '@ionic/react';
-import NoteListItem from './NoteListItem'; // make sure path is correct
-import { useNoteContext } from '../context/NoteContext';
+import NoteListItem from './NoteListItem';
+import { useNoteContext } from '../context/useNoteContext';
 import { useNavigate } from 'react-router-dom';
 import { add, shareOutline } from 'ionicons/icons';
 import { useTranslation } from 'react-i18next';

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonAlert, IonButton } from '@ionic/react';
-import { useNoteContext } from '../context/NoteContext';
+import { useNoteContext } from '../context/useNoteContext';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 

@@ -1,10 +1,20 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { IonAlert } from '@ionic/react';
-import { useNoteContext } from '../context/NoteContext';
+import { useNoteContext } from '../context/useNoteContext';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 export default function NoteEditPage() {
+  const { selectedNoteId, selectedNoteText, isNewNote } = useNoteContext();
+
+  return (
+    <NoteEditor
+      key={JSON.stringify([selectedNoteId, selectedNoteText, isNewNote])}
+    />
+  );
+}
+
+function NoteEditor() {
   const {
     selectedNoteId,
     selectedNoteText,
@@ -18,17 +28,12 @@ export default function NoteEditPage() {
     shareNote
   } = useNoteContext();
 
-  const [noteText, setNoteText] = useState("");
+  const [noteText, setNoteText] = useState(
+      isNewNote ? "" : selectedNoteText || ""
+  );
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
   const navigate = useNavigate();
   const { t } = useTranslation();
-
-  useEffect(() => {
-    if (isNewNote) setNoteText("");
-    else setNoteText(selectedNoteText || "");
-
-    setShowDeleteAlert(false); // Reset delete alert on note change
-  }, [selectedNoteText, isNewNote]);
 
   if (!selectedNoteId && !isNewNote) {
     return (

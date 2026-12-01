@@ -12,7 +12,7 @@ vi.mock('react-router-dom', () => ({
 
 // Mocks NoteContext state selection
 const setSelectedNoteMock = vi.fn();
-vi.mock('../context/NoteContext', () => ({
+vi.mock('../context/useNoteContext', () => ({
     useNoteContext: () => ({
         setSelectedNote: setSelectedNoteMock,
     }),

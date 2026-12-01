@@ -1,7 +1,8 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import NoteEditPage from '../components/NoteEditPage';
-import { NoteContext, NoteContextType } from '../context/NoteContext';
+import { NoteContext } from '../context/NoteContext';
+import type { NoteContextType } from '../context/types';
 
 const meta: Meta<typeof NoteEditPage> = {
     title: 'Components/NoteEditPage',

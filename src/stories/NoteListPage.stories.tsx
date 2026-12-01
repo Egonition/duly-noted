@@ -1,7 +1,8 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import NoteListPage from '../components/NoteListPage';
-import { NoteContext, NoteContextType } from '../context/NoteContext';
+import { NoteContext } from '../context/NoteContext';
+import type { NoteContextType } from '../context/types';
 import { IonApp } from '@ionic/react';
 
 const meta: Meta<typeof NoteListPage> = {
