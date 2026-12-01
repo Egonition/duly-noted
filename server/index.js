@@ -1,10 +1,10 @@
 import { ApolloServer } from "@apollo/server";
 import { startStandaloneServer } from "@apollo/server/standalone";
 import { readFile } from "node:fs/promises";
-import resolvers from "./resolvers.js";
+import resolvers from "./graphql/resolvers.js";
 
 const typeDefs = await readFile(
-    new URL("./schema.graphql", import.meta.url),
+    new URL("./graphql/schema.graphql", import.meta.url),
     "utf-8"
 );
 

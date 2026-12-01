@@ -1,6 +1,7 @@
 import cuid from "cuid";
-import fs from "fs/promises"
-const NOTES_FILE = "./notes.json";
+import fs from "node:fs/promises";
+
+const NOTES_FILE = new URL("../data/notes.json", import.meta.url);
 
 async function readNotes() {
     try {
