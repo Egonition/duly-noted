@@ -1,26 +1,5 @@
 import cuid from "cuid";
-import fs from "node:fs/promises";
-
-const NOTES_FILE = new URL("../data/notes.json", import.meta.url);
-
-async function readNotes() {
-    try {
-        const data = await fs.readFile(NOTES_FILE, "utf-8");
-        return JSON.parse(data);
-    } catch (error) {
-        console.error("Error loading notes:", error);
-        return [];
-    }
-}
-
-async function writeNotes(notes) {
-    try {
-        await fs.writeFile(NOTES_FILE, JSON.stringify(notes, null, 2), "utf-8");
-    } catch (error) {
-        console.error("Error writing notes:", error);
-        return [];
-    }
-}
+import { readNotes, writeNotes } from "../storage/noteRepository.js";
 
 export default {
     Mutation: {
