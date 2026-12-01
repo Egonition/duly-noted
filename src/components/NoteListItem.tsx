@@ -1,5 +1,4 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 import { useNoteContext } from '../context/NoteContext';
 import dayjs from 'dayjs';
@@ -45,11 +44,4 @@ export default function NoteListItem(props: { id: string, text: string, createdA
     </div>
     );
 
-}
-
-NoteListItem.propTypes = {
-    id: PropTypes.string.isRequired,
-    text: PropTypes.string.isRequired,
-    createdAt: PropTypes.oneOfType([PropTypes.instanceOf(Date), PropTypes.string]).isRequired,
-    onClick: PropTypes.func,
 }
