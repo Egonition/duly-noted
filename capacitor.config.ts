@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.ionic.starter',
-  appName: 'duly-noted',
+  appId: 'com.egonition.dulynoted',
+  appName: 'Duly Noted',
   webDir: 'dist'
 };
 

@@ -17,11 +17,7 @@
   "dependencies": {
     "@apollo/client": "^4.3.8",
     "@apollo/server": "^5.5.2",
-    "@capacitor/app": "7.1.0",
-    "@capacitor/core": "7.4.3",
-    "@capacitor/haptics": "7.0.2",
-    "@capacitor/keyboard": "7.0.3",
-    "@capacitor/status-bar": "7.0.3",
+    "@capacitor/core": "^9.0.0",
     "@ionic/react": "^9.0.14",
     "@ionic/react-router": "^9.0.14",
     "@typescript-eslint/eslint-plugin": "^8.48.0",
@@ -45,7 +41,7 @@
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
-    "@capacitor/cli": "7.4.3",
+    "@capacitor/cli": "^9.0.0",
     "@eslint/js": "^9.39.1",
     "@storybook/addon-docs": "^10.6.9",
     "@storybook/react-vite": "^10.6.9",
