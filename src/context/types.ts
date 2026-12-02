@@ -3,6 +3,7 @@ export interface Note {
     text: string;
     archived: boolean;
     createdAt: string | Date;
+    updatedAt: string | Date;
 }
 
 export interface NoteContextType {

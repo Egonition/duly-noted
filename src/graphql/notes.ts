@@ -21,6 +21,7 @@ export const GET_ALL_NOTES: TypedDocumentNode<
             text
             archived
             createdAt
+            updatedAt
         }
     }
 `;
@@ -35,6 +36,7 @@ export const CREATE_NOTE: TypedDocumentNode<
             text
             archived
             createdAt
+            updatedAt
         }
     }
 `;
@@ -44,11 +46,12 @@ export const UPDATE_NOTE: TypedDocumentNode<
     UpdateNoteVariables
 > = gql`
     mutation UpdateNote($id: ID!, $note: UpdateNoteInput!) {
-        updatedNote(id: $id, note: $note) {
+        updateNote(id: $id, note: $note) {
             id
             text
             archived
             createdAt
+            updatedAt
         }
     }
 `;
@@ -58,7 +61,7 @@ export const DELETE_NOTE: TypedDocumentNode<
     DeleteNoteVariables
 > = gql`
     mutation DeleteNote($id: ID!) {
-        deletedNote(id: $id) {
+        deleteNote(id: $id) {
             id
         }
     }

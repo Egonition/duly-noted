@@ -30,10 +30,6 @@ export function createResolvers(repository) {
 
             updateNote,
             deleteNote,
-
-            // Temporary compatibility for the existing frontend.
-            updatedNote: updateNote,
-            deletedNote: deleteNote,
         },
     };
 }

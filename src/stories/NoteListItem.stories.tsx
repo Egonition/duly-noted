@@ -20,7 +20,7 @@ export const ShortText: Story = {
         ...previewArgs,
         id: '1',
         text: 'This is a short note.',
-        createdAt: "2024-01-01T16:30:00.000Z",
+        updatedAt: "2024-01-01T16:30:00.000Z",
     },
 };
 
@@ -30,7 +30,7 @@ export const LongText: Story = {
         ...previewArgs,
         id: '2',
         text: `Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.`,
-        createdAt: "2024-01-01T16:30:00.000Z",
+        updatedAt: "2024-01-01T16:30:00.000Z",
     },
 };
 
@@ -40,7 +40,7 @@ export const SpacesOnly: Story = {
         ...previewArgs,
         id: '4',
         text: " ",
-        createdAt: "2024-01-01T16:30:00.000Z",
+        updatedAt: "2024-01-01T16:30:00.000Z",
     }
 }
 
@@ -50,7 +50,7 @@ export const EmptyText: Story = {
         ...previewArgs,
         id: '3',
         text: '',
-        createdAt: "2024-01-01T16:30:00.000Z",
+        updatedAt: "2024-01-01T16:30:00.000Z",
     },
 };
 
@@ -60,6 +60,6 @@ export const MarkdownText: Story = {
         ...previewArgs,
         id: '4',
         text: "React _is_ **fun**!",
-        createdAt: "2024-01-01T16:30:00.000Z"
+        updatedAt: "2024-01-01T16:30:00.000Z"
     }
 }

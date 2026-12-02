@@ -6,16 +6,8 @@ type Mutation {
     "Update a note"
     updateNote(id: ID!, note: UpdateNoteInput!): Note!
 
-    "Legacy update mutation"
-    updatedNote(id: ID!, note: UpdateNoteInput!): Note!
-        @deprecated(reason: "Use updateNote instead.")
-
     "Delete a note"
     deleteNote(id: ID!): Note!
-
-    "Legacy delete mutation"
-    deletedNote(id: ID!): Note!
-        @deprecated(reason: "Use deleteNote instead.")
 }
 
 "Queries return all requested data, without any side effects"

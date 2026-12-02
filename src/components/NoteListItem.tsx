@@ -18,8 +18,8 @@ function formatDate(date: Date | string): string {
     }
 }
 
-export default function NoteListItem(props: { id: string, text: string, createdAt: Date | string, onClick?: () => void}){
-    const { id, text, createdAt } = props;
+export default function NoteListItem(props: { id: string, text: string, updatedAt: Date | string, onClick?: () => void}){
+    const { id, text, updatedAt } = props;
     const navigate = useNavigate();
     const { setSelectedNote } = useNoteContext();
 
@@ -40,7 +40,7 @@ export default function NoteListItem(props: { id: string, text: string, createdA
     return (
     <div className="noteListItem" onClick={handleClick}>
         <ReactMarkdown>{truncatedText}</ReactMarkdown>
-        <p>Last updated: {formatDate(createdAt)}</p>
+        <p>Last updated: {formatDate(updatedAt)}</p>
     </div>
     );
 

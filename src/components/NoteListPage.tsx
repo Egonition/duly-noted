@@ -65,7 +65,7 @@ const NoteListPage: React.FC<NoteListPageProps> = ({ notes }) => {
                 <NoteListItem
                   id={note.id}
                   text={note.text}
-                  createdAt={note.createdAt}
+                  updatedAt={note.updatedAt}
                 />
               </div>
             ))

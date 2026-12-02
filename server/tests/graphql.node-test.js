@@ -445,44 +445,34 @@ test("supports explicitly archived creation", async (t) => {
     assert.equal(data.createNote.archived, true);
 });
 
-test("supports legacy update and delete mutations", async (t) => {
-    const { server, repository } = await setup(t);
+test("rejects removed update and delete mutations without changing storage", async (t) => {
+    const { server, notesFile } = await setup(t);
     const note = await createNote(server);
-    const updated = await executeSuccessfully(server, `
-        mutation LegacyUpdate($id: ID!, $note: UpdateNoteInput!) {
-            updatedNote(id: $id, note: $note) {
-                id text archived createdAt
-            }
-        }
-    `, { id: note.id, note: { text: "Legacy update" } });
-    assert.equal(updated.updatedNote.id, note.id);
-    assert.equal(updated.updatedNote.text, "Legacy update");
-    const deleted = await executeSuccessfully(server, `
-        mutation LegacyDelete($id: ID!) {
-            deletedNote(id: $id) { id }
-        }
-    `, { id: note.id });
-    assert.equal(deleted.deletedNote.id, note.id);
-    assert.deepEqual(await repository.readNotes(), []);
+    const before = await readFile(notesFile, "utf-8");
+    const update = UPDATE_NOTE.replace("updateNote(", "updatedNote(");
+    const remove = DELETE_NOTE.replace("deleteNote(", "deletedNote(");
+    for (const [query, variables, field] of [
+        [update, { id: note.id, note: { text: "Legacy update" } }, "updatedNote"],
+        [remove, { id: note.id }, "deletedNote"],
+    ]) {
+        const result = await execute(server, query, variables);
+        assert.equal(result.errors?.length, 1);
+        assert.equal(result.errors[0].extensions.code, "GRAPHQL_VALIDATION_FAILED");
+        assert.ok(result.errors[0].message.includes(field));
+    }
+    assert.equal(await readFile(notesFile, "utf-8"), before);
 });
 
-test("marks legacy mutations as deprecated", async (t) => {
+test("exposes only canonical note mutations", async (t) => {
     const { server } = await setup(t);
-    const data = await executeSuccessfully(server, `
-        {
-            __type(name: "Mutation") {
-                fields(includeDeprecated: true) {
-                    name isDeprecated deprecationReason
-                }
-            }
+    const data = await executeSuccessfully(server, `{
+        __type(name: "Mutation") {
+            fields(includeDeprecated: true) { name isDeprecated }
         }
-    `);
-    const fields = new Map(data.__type.fields.map((field) => [field.name, field]));
-    for (const [legacy, current] of [["updatedNote", "updateNote"], ["deletedNote", "deleteNote"]]) {
-        assert.equal(fields.get(legacy).isDeprecated, true);
-        assert.ok(fields.get(legacy).deprecationReason.includes(current));
-        assert.equal(fields.get(current).isDeprecated, false);
-    }
+    }`);
+    assert.deepEqual(data.__type.fields.map(field => field.name).sort(),
+        ["createNote", "deleteNote", "updateNote"]);
+    assert.ok(data.__type.fields.every(field => !field.isDeprecated));
 });
 
 function assertApiError(result, code, message) {
@@ -519,16 +509,15 @@ test("classifies invalid updates without modifying storage", async (t) => {
     assert.equal(await readFile(notesFile, "utf-8"), before);
 });
 
-test("applies identical error handling to deprecated mutations", async (t) => {
-    const { server } = await setup(t);
-    const update = UPDATE_NOTE.replace("updateNote(", "updatedNote(");
-    const remove = DELETE_NOTE.replace("deleteNote(", "deletedNote(");
-    assertApiError(await execute(server, update, { id: "missing", note: {} }),
+test("validates canonical updates before checking note existence", async (t) => {
+    const { server, repository } = await setup(t);
+    assertApiError(await execute(server, UPDATE_NOTE, { id: "missing", note: {} }),
         "BAD_USER_INPUT", "At least one update field is required.");
-    assertApiError(await execute(server, update, { id: "missing", note: { text: "Note" } }),
+    assertApiError(await execute(server, UPDATE_NOTE, { id: "missing", note: { text: "Note" } }),
         "NOT_FOUND", "Note not found.");
-    assertApiError(await execute(server, remove, { id: "missing" }),
+    assertApiError(await execute(server, DELETE_NOTE, { id: "missing" }),
         "NOT_FOUND", "Note not found.");
+    assert.deepEqual(await repository.readNotes(), []);
 });
 
 test("masks simulated write failures and logs the original error", async (t) => {

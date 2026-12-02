@@ -63,7 +63,7 @@ export default function Tab3() {
                     {note.text}
                   </div>
                   <div style={{ fontSize: '12px', color: '#999', marginBottom: '12px' }}>
-                    {new Date(note.createdAt).toLocaleString()}
+                    {new Date(note.updatedAt).toLocaleString()}
                   </div>
                 </div>
                 <IonButton

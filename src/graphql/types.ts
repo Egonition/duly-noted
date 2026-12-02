@@ -3,6 +3,7 @@ export interface GraphQLNote {
     text: string;
     archived: boolean;
     createdAt: string;
+    updatedAt: string;
 }
 
 export interface GetAllNotesData {
@@ -28,7 +29,7 @@ export interface UpdateNoteInput {
 }
 
 export interface UpdateNoteData {
-    updatedNote: GraphQLNote;
+    updateNote: GraphQLNote;
 }
 
 export interface UpdateNoteVariables {
@@ -37,7 +38,7 @@ export interface UpdateNoteVariables {
 }
 
 export interface DeleteNoteData {
-    deletedNote: {
+    deleteNote: {
         id: string;
     };
 }
