@@ -11,10 +11,10 @@ vi.mock('react-router-dom', () => ({
 }));
 
 // Mocks NoteContext state selection
-const setSelectedNoteMock = vi.fn();
+const selectNoteMock = vi.fn();
 vi.mock('../context/useNoteContext', () => ({
     useNoteContext: () => ({
-        setSelectedNote: setSelectedNoteMock,
+        selectNote: selectNoteMock,
     }),
 }));
 
@@ -22,7 +22,7 @@ describe('NoteListItem', () => {
 
     beforeEach(() => {
         navigateMock.mockClear();
-        setSelectedNoteMock.mockClear();
+        selectNoteMock.mockClear();
     });
 
     // Render note text
@@ -45,12 +45,12 @@ describe('NoteListItem', () => {
     });
 
     // Click behavior
-    it("calls setSelectedNote and navigates on click", () => {
+    it("calls selectNote and navigates on click", () => {
         render(<NoteListItem id="1" text="Clickable note" updatedAt={new Date().toISOString()} />);
         const item = screen.getByText("Clickable note");
         fireEvent.click(item);
 
-        expect(setSelectedNoteMock).toHaveBeenCalledWith("1", "Clickable note");
+        expect(selectNoteMock).toHaveBeenCalledWith("1");
         expect(navigateMock).toHaveBeenCalledWith("/tab2/1");
     });
 

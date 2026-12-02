@@ -5,24 +5,26 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 export default function Tab3() {
-  const { notes, deletePermanently, setSelectedNote } = useNoteContext();
+  const { archivedNotes, deletePermanently, selectNote } = useNoteContext();
   const navigate = useNavigate();
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
   const [noteToDelete, setNoteToDelete] = useState<string | null>(null);
   const { t } = useTranslation();
 
-  const archivedNotes = notes.filter(note => note.archived);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleDeleteConfirmed = () => {
-    if (noteToDelete) {
-      deletePermanently(noteToDelete);
-    }
-    setNoteToDelete(null);
-    setShowDeleteAlert(false);
+  const handleDeleteConfirmed = async () => {
+    if (!noteToDelete || pending) return;
+    setPending(true);
+    setError("");
+    try { await deletePermanently(noteToDelete); }
+    catch { setError("Unable to delete note. Please try again."); }
+    finally { setPending(false); setNoteToDelete(null); setShowDeleteAlert(false); }
   };
 
-  const handleSelectNote = (noteId: string, noteText: string) => {
-    setSelectedNote(noteId, noteText, false);
+  const handleSelectNote = (noteId: string) => {
+    selectNote(noteId);
     navigate('/tab2');
   };
 
@@ -35,6 +37,7 @@ export default function Tab3() {
       </IonHeader>
 
       <IonContent fullscreen>
+        {error && <p role="alert">{error}</p>}
         <div className="noteListPage" style={{ padding: '16px' }}>
           {archivedNotes.length === 0 ? (
             <p style={{ textAlign: 'center', marginTop: '20px', color: '#666' }}>
@@ -58,7 +61,7 @@ export default function Tab3() {
                   color: '#222'
                 }}
               >
-                <div onClick={() => handleSelectNote(note.id, note.text)}>
+                <div onClick={() => handleSelectNote(note.id)}>
                   <div style={{ fontSize: '16px', fontWeight: 500, marginBottom: '8px' }}>
                     {note.text}
                   </div>
@@ -67,6 +70,7 @@ export default function Tab3() {
                   </div>
                 </div>
                 <IonButton
+                  disabled={pending}
                   color="danger"
                   size="small"
                   expand="block"

@@ -32,9 +32,7 @@ export const ShortText: Story = {
     decorators: [
         withMockContext({
             notes: [makeNote('1', 'This is a short note.')],
-            selectedNoteId: '1',
-            selectedNoteText: 'This is a short note.',
-            isNewNote: false,
+            selection: { mode: "edit", noteId: "1" },
         }),
     ],
 };
@@ -45,9 +43,7 @@ export const LongText: Story = {
     decorators: [
         withMockContext({
             notes: [makeNote('2', 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.')],
-            selectedNoteId: '2',
-            selectedNoteText: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
-            isNewNote: false,
+            selection: { mode: "edit", noteId: "2" },
         }),
     ],
 };
@@ -58,9 +54,7 @@ export const EmptyText: Story = {
     decorators: [
         withMockContext({
             notes: [makeNote('3', '')],
-            selectedNoteId: '3',
-            selectedNoteText: '',
-            isNewNote: false,
+            selection: { mode: "edit", noteId: "3" },
         }),
     ],
 };

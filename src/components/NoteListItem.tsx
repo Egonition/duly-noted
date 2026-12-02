@@ -25,7 +25,7 @@ function formatDate(date: string): string {
 export default function NoteListItem(props: NoteListItemProps){
     const { id, text, updatedAt } = props;
     const navigate = useNavigate();
-    const { setSelectedNote } = useNoteContext();
+    const { selectNote } = useNoteContext();
 
     // Show "No note text" if empty or whitespace
     const displayText = text.trim() === "" ? "No note text" : text;
@@ -37,7 +37,8 @@ export default function NoteListItem(props: NoteListItemProps){
     // Click Handler
     const handleClick = (event: React.MouseEvent) => {
         event.preventDefault();
-        setSelectedNote(id, text);
+        event.stopPropagation();
+        selectNote(id);
         navigate(`/tab2/${id}`);
     };
 

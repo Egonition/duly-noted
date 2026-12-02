@@ -1,4 +1,7 @@
 import { useContext } from "react";
 import { NoteContext } from "./NoteContext";
-
-export const useNoteContext = () => useContext(NoteContext);
+export function useNoteContext() {
+    const context = useContext(NoteContext);
+    if (!context) throw new Error("useNoteContext must be used within a NoteProvider.");
+    return context;
+}

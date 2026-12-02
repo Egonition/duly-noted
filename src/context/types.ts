@@ -1,11 +1,18 @@
 import type { Note } from "../types/note";
 
+export type NoteSelection =
+    | { mode: "none" }
+    | { mode: "create" }
+    | { mode: "edit"; noteId: string };
+
 export interface NoteContextType {
     notes: Note[];
-    selectedNoteId: string | null;
-    selectedNoteText: string;
-    isNewNote: boolean;
-    setSelectedNote: (id: string, text: string, isNew?: boolean) => void;
+    selection: NoteSelection;
+    selectedNote: Note | undefined;
+    activeNotes: Note[];
+    archivedNotes: Note[];
+    selectNote: (id: string) => void;
+    startNewNote: () => void;
     clearNote: () => void;
     addNote: (text: string) => Promise<void>;
     updateNote: (id: string, text: string) => Promise<void>;

@@ -13,18 +13,18 @@ interface NoteListPageProps {
 }
 
 const NoteListPage: React.FC<NoteListPageProps> = ({ notes }) => {
-  const { setSelectedNote, shareAllNotes } = useNoteContext();
+  const { selectNote, startNewNote, shareAllNotes } = useNoteContext();
   const { t } = useTranslation();
   const navigate = useNavigate();
 
   const handleAddNote = () => {
-    setSelectedNote("", "", true);
+    startNewNote();
     navigate('/tab2');
   };
 
-  const handleSelectNote = (noteId: string, noteText: string) => {
-    setSelectedNote(noteId, noteText, false);
-    navigate('/tab2');
+  const handleSelectNote = (noteId: string) => {
+    selectNote(noteId);
+    navigate(`/tab2/${noteId}`);
   };
 
   return (
@@ -61,7 +61,7 @@ const NoteListPage: React.FC<NoteListPageProps> = ({ notes }) => {
                   transition: 'transform 0.1s',
                   color: '#222'
                 }}
-                onClick={() => handleSelectNote(note.id, note.text)}
+                onClick={() => handleSelectNote(note.id)}
               >
                 <NoteListItem
                   id={note.id}

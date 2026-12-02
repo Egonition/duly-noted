@@ -17,9 +17,9 @@ import Tab2 from './pages/Tab2';
 import Tab3 from './pages/Tab3';
 import {
     ApolloClient,
-    InMemoryCache,
     HttpLink,
 } from "@apollo/client";
+import { createNoteCache } from "./graphql/cache";
 import { ApolloProvider } from "@apollo/client/react";
 import { NoteProvider } from './context/NoteProvider';
 import { useNoteContext } from './context/useNoteContext';
@@ -57,10 +57,10 @@ import './theme/variables.css';
 setupIonicReact();
 
 const client = new ApolloClient({
-  link: new HttpLink({
-    uri: 'http://localhost:3030'
-  }),
-  cache: new InMemoryCache()
+    link: new HttpLink({
+        uri: "http://localhost:3030"
+    }),
+    cache: createNoteCache()
 });
 
 const AppTabs: React.FC = () => {
