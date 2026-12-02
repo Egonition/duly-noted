@@ -37,6 +37,14 @@ export function validateNotes(notes) {
             throw new Error(`Invalid timestamp at index ${index}.`);
         }
 
+        if (
+            typeof note.updatedAt !== "string" ||
+            !Number.isFinite(Date.parse(note.updatedAt)) ||
+            Date.parse(note.updatedAt) < Date.parse(note.createdAt)
+        ) {
+            throw new Error(`Invalid modification timestamp at index ${index}.`);
+        }
+
         ids.add(note.id);
     }
 

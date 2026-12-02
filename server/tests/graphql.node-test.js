@@ -228,6 +228,8 @@ test("updates an existing note", async (t) => {
     const storedNotes = await repository.readNotes();
 
     assert.equal(storedNotes[0].text, "Updated note");
+    assert.equal(storedNotes[0].createdAt, note.createdAt);
+    assert.ok(Date.parse(storedNotes[0].updatedAt) >= Date.parse(note.createdAt));
 });
 
 test("archives an existing note", async (t) => {

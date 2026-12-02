@@ -19,10 +19,27 @@ export function createNoteRepository(
 
     let mutationQueue = Promise.resolve();
 
-    async function readNotes() {
+    async function readStorage(migrate = false) {
         try {
             const data = await readFile(notesFile, "utf-8");
             const notes = JSON.parse(data);
+
+            if (migrate && Array.isArray(notes)) {
+                let changed = false;
+                const migrated = notes.map((note) => {
+                    if (note && typeof note === "object" &&
+                        !Array.isArray(note) && !Object.hasOwn(note, "updatedAt")) {
+                        changed = true;
+                        return { ...note, updatedAt: note.createdAt };
+                    }
+                    return note;
+                });
+                validateNotes(migrated);
+                if (changed) {
+                    await writeNotes(migrated);
+                }
+                return migrated;
+            }
 
             return validateNotes(notes);
         } catch (error) {
@@ -30,6 +47,16 @@ export function createNoteRepository(
                 cause: error,
             });
         }
+    }
+
+    function readNotes() {
+        return readStorage();
+    }
+
+    function migrateNotes() {
+        const operation = mutationQueue.then(() => readStorage(true));
+        mutationQueue = operation.catch(() => {});
+        return operation;
     }
 
     async function writeNotes(notes) {
@@ -86,6 +113,7 @@ export function createNoteRepository(
     return {
         readNotes,
         mutateNotes,
+        migrateNotes,
     };
 }
 

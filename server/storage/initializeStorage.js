@@ -28,7 +28,7 @@ export async function initializeStorage(
 
     const repository = createNoteRepository(dataDirectory);
 
-    await repository.readNotes();
+    await repository.migrateNotes();
 
     console.log("Note storage validated.");
 }

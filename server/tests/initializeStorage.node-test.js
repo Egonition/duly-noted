@@ -55,6 +55,7 @@ test("preserves existing note storage", async (t) => {
             text: "Existing note",
             archived: false,
             createdAt: "2026-12-01T12:00:00.000Z",
+            updatedAt: "2026-12-01T12:00:00.000Z",
         },
     ]);
 
@@ -115,4 +116,27 @@ test("rejects invalid note records during initialization", async (t) => {
         await readFile(notesFile, "utf-8"),
         "[{}]"
     );
+});
+
+test("migrates legacy notes and preserves migrated notes on restart", async (t) => {
+    const { dataDirectory, notesFile } = await setup(t);
+    await mkdir(dataDirectory, { recursive: true });
+    const legacy = { id: "legacy", text: "# Note", archived: true, createdAt: "2026-01-01T00:00:00.000Z" };
+    const current = { ...legacy, id: "current", updatedAt: "2026-02-01T00:00:00.000Z" };
+    await writeFile(notesFile, JSON.stringify([legacy, current]));
+    await initializeStorage(dataDirectory);
+    const migrated = await readFile(notesFile, "utf-8");
+    assert.deepEqual(JSON.parse(migrated), [{ ...legacy, updatedAt: legacy.createdAt }, current]);
+    await initializeStorage(dataDirectory);
+    assert.equal(await readFile(notesFile, "utf-8"), migrated);
+});
+
+test("rejects invalid mixed storage without partial migration", async (t) => {
+    const { dataDirectory, notesFile } = await setup(t);
+    await mkdir(dataDirectory, { recursive: true });
+    const legacy = { id: "legacy", text: "Note", archived: false, createdAt: "2026-01-01T00:00:00.000Z" };
+    const original = JSON.stringify([legacy, { ...legacy, id: "invalid", updatedAt: null }]);
+    await writeFile(notesFile, original);
+    await assert.rejects(initializeStorage(dataDirectory), /Failed to read note storage/);
+    assert.equal(await readFile(notesFile, "utf-8"), original);
 });

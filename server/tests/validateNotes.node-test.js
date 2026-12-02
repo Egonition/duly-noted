@@ -8,6 +8,7 @@ function createNote(overrides = {}) {
         text: "Test note",
         archived: false,
         createdAt: "2026-12-01T12:00:00.000Z",
+        updatedAt: "2026-12-01T12:00:00.000Z",
         ...overrides,
     };
 }
@@ -69,4 +70,18 @@ test("rejects invalid timestamps", () => {
         () => validateNotes([createNote({ createdAt: "invalid" })]),
         /Invalid timestamp/
     );
+});
+
+test("rejects missing modification timestamps", () => {
+    const note = createNote();
+    delete note.updatedAt;
+    assert.throws(() => validateNotes([note]), /Invalid modification timestamp/);
+});
+
+test("rejects invalid modification timestamps", () => {
+    assert.throws(() => validateNotes([createNote({ updatedAt: null })]), /Invalid modification timestamp/);
+});
+
+test("rejects modification timestamps before creation", () => {
+    assert.throws(() => validateNotes([createNote({ updatedAt: "2026-01-01T00:00:00.000Z" })]), /Invalid modification timestamp/);
 });
