@@ -1,14 +1,20 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { readNotes } from "./noteRepository.js";
+import { createNoteRepository } from "./noteRepository.js";
 
-const DATA_DIRECTORY = new URL("../data/", import.meta.url);
-const NOTES_FILE = new URL("notes.json", DATA_DIRECTORY);
+const DEFAULT_DATA_DIRECTORY = new URL(
+    "../data/",
+    import.meta.url
+);
 
-export async function initializeStorage() {
-    await mkdir(DATA_DIRECTORY, { recursive: true });
+export async function initializeStorage(
+    dataDirectory = DEFAULT_DATA_DIRECTORY
+) {
+    const notesFile = new URL("notes.json", dataDirectory);
+
+    await mkdir(dataDirectory, { recursive: true });
 
     try {
-        await writeFile(NOTES_FILE, "[]\n", {
+        await writeFile(notesFile, "[]\n", {
             encoding: "utf-8",
             flag: "wx",
         });
@@ -20,7 +26,9 @@ export async function initializeStorage() {
         }
     }
 
-    await readNotes();
+    const repository = createNoteRepository(dataDirectory);
+
+    await repository.readNotes();
 
     console.log("Note storage validated.");
 }
