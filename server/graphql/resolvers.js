@@ -1,100 +1,34 @@
-import cuid from "cuid";
 import {
     readNotes,
     mutateNotes,
 } from "../storage/noteRepository.js";
+import { createNoteService } from "../services/noteService.js";
 
 export function createResolvers(repository) {
+    const noteService = createNoteService(repository);
+
     return {
-        Mutation: {
-            createNote: async (_, args) => {
-                return repository.mutateNotes((notes) => {
-                    const { note } = args;
-                    const newNote = { ...note };
-
-                    if (!newNote.id) {
-                        newNote.id = cuid();
-                    }
-
-                    if (!newNote.createdAt) {
-                        newNote.createdAt = new Date().toISOString();
-                    }
-
-                    if (typeof newNote.archived !== "boolean") {
-                        newNote.archived = false;
-                    }
-
-                    notes.push(newNote);
-
-                    return newNote;
-                });
+        Query: {
+            note: (_, { id }) => {
+                return noteService.getNote(id);
             },
 
-            updatedNote: async (_, args) => {
-                return repository.mutateNotes((notes) => {
-                    const { id, note } = args;
-
-                    const index = notes.findIndex(
-                        (existingNote) => existingNote.id === id
-                    );
-
-                    if (index === -1) {
-                        throw new Error(`Note with id "${id}" not found`);
-                    }
-
-                    const updated = { ...notes[index] };
-
-                    if (typeof note.archived === "boolean") {
-                        updated.archived = note.archived;
-                    }
-
-                    if (typeof note.text === "string") {
-                        updated.text = note.text;
-                    }
-
-                    updated.createdAt = new Date().toISOString();
-
-                    notes[index] = updated;
-
-                    return updated;
-                });
-            },
-
-            deletedNote: async (_, args) => {
-                return repository.mutateNotes((notes) => {
-                    const { id } = args;
-
-                    const index = notes.findIndex(
-                        (note) => note.id === id
-                    );
-
-                    if (index === -1) {
-                        throw new Error(`Note with id "${id}" not found`);
-                    }
-
-                    const [deleted] = notes.splice(index, 1);
-
-                    return deleted;
-                });
+            notes: (_, { includeArchived }) => {
+                return noteService.getNotes(includeArchived);
             },
         },
 
-        Query: {
-            note: async (_, args) => {
-                const notes = await repository.readNotes();
-
-                return notes.find((note) => note.id === args.id);
+        Mutation: {
+            createNote: (_, { note }) => {
+                return noteService.createNote(note);
             },
 
-            notes: async (_, args) => {
-                const notes = await repository.readNotes();
-                const { includeArchived } = args || {};
+            updatedNote: (_, { id, note }) => {
+                return noteService.updateNote(id, note);
+            },
 
-                if (includeArchived === true) {
-                    return notes;
-                }
-
-                return notes.filter((note) => !note.archived);
+            deletedNote: (_, { id }) => {
+                return noteService.deleteNote(id);
             },
         },
     };
