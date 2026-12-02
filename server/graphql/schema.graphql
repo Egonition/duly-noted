@@ -4,10 +4,18 @@ type Mutation {
     createNote(note: CreateNoteInput!): Note!
 
     "Update a note"
+    updateNote(id: ID!, note: UpdateNoteInput!): Note!
+
+    "Legacy update mutation"
     updatedNote(id: ID!, note: UpdateNoteInput!): Note!
+        @deprecated(reason: "Use updateNote instead.")
 
     "Delete a note"
+    deleteNote(id: ID!): Note!
+
+    "Legacy delete mutation"
     deletedNote(id: ID!): Note!
+        @deprecated(reason: "Use deleteNote instead.")
 }
 
 "Queries return all requested data, without any side effects"
@@ -16,7 +24,7 @@ type Query {
     note(
         "The ID of the note you want data for"
         id: ID!
-    ): Note!
+    ): Note
 
     "Get all notes"
     notes(
@@ -24,8 +32,8 @@ type Query {
         Whether to include archived notes.
         If not provided or set to false, archived notes will be filtered out.
         """
-        includeArchived: Boolean
-    ): [Note]
+        includeArchived: Boolean = false
+    ): [Note!]!
 }
 
 "A note"
@@ -36,6 +44,9 @@ type Note {
     "The time this note was created"
     createdAt: String!
 
+    "The time this note was last modified"
+    updatedAt: String!
+
     "Whether this note is archived"
     archived: Boolean!
 
@@ -45,17 +56,11 @@ type Note {
 
 "Input for creating a new note"
 input CreateNoteInput {
-    "Note ID"
-    id: ID
-
-    "The time this note was created"
-    createdAt: String
-
     "Whether this note is archived"
-    archived: Boolean
+    archived: Boolean = false
 
     "The note text, which may contain markdown"
-    text: String
+    text: String!
 }
 
 "Input for updating a note"

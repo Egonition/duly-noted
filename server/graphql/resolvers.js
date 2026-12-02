@@ -7,6 +7,9 @@ import { createNoteService } from "../services/noteService.js";
 export function createResolvers(repository) {
     const noteService = createNoteService(repository);
 
+    const updateNote = (_, { id, note }) => noteService.updateNote(id, note);
+    const deleteNote = (_, { id }) => noteService.deleteNote(id);
+
     return {
         Query: {
             note: (_, { id }) => {
@@ -23,13 +26,12 @@ export function createResolvers(repository) {
                 return noteService.createNote(note);
             },
 
-            updatedNote: (_, { id, note }) => {
-                return noteService.updateNote(id, note);
-            },
+            updateNote,
+            deleteNote,
 
-            deletedNote: (_, { id }) => {
-                return noteService.deleteNote(id);
-            },
+            // Temporary compatibility for the existing frontend.
+            updatedNote: updateNote,
+            deletedNote: deleteNote,
         },
     };
 }

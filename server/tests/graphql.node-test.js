@@ -26,6 +26,7 @@ const GET_NOTES = `
             text
             archived
             createdAt
+            updatedAt
         }
     }
 `;
@@ -37,6 +38,7 @@ const GET_NOTE = `
             text
             archived
             createdAt
+            updatedAt
         }
     }
 `;
@@ -48,24 +50,26 @@ const CREATE_NOTE = `
             text
             archived
             createdAt
+            updatedAt
         }
     }
 `;
 
 const UPDATE_NOTE = `
     mutation UpdateNote($id: ID!, $note: UpdateNoteInput!) {
-        updatedNote(id: $id, note: $note) {
+        updateNote(id: $id, note: $note) {
             id
             text
             archived
             createdAt
+            updatedAt
         }
     }
 `;
 
 const DELETE_NOTE = `
     mutation DeleteNote($id: ID!) {
-        deletedNote(id: $id) {
+        deleteNote(id: $id) {
             id
         }
     }
@@ -171,12 +175,14 @@ test("creates a note with generated properties", async (t) => {
     assert.equal(note.text, "Test note");
     assert.equal(note.archived, false);
     assert.ok(Number.isFinite(Date.parse(note.createdAt)));
+    assert.equal(note.updatedAt, note.createdAt);
 
     const storedNotes = await repository.readNotes();
 
     assert.equal(storedNotes.length, 1);
     assert.equal(storedNotes[0].id, note.id);
     assert.equal(storedNotes[0].text, note.text);
+    assert.equal(storedNotes[0].updatedAt, note.updatedAt);
 });
 
 test("retrieves an existing note collection", async (t) => {
@@ -222,13 +228,15 @@ test("updates an existing note", async (t) => {
         }
     );
 
-    assert.equal(data.updatedNote.id, note.id);
-    assert.equal(data.updatedNote.text, "Updated note");
+    assert.equal(data.updateNote.id, note.id);
+    assert.equal(data.updateNote.text, "Updated note");
 
     const storedNotes = await repository.readNotes();
 
     assert.equal(storedNotes[0].text, "Updated note");
     assert.equal(storedNotes[0].createdAt, note.createdAt);
+    assert.equal(data.updateNote.createdAt, note.createdAt);
+    assert.equal(data.updateNote.updatedAt, storedNotes[0].updatedAt);
     assert.ok(Date.parse(storedNotes[0].updatedAt) >= Date.parse(note.createdAt));
 });
 
@@ -245,7 +253,7 @@ test("archives an existing note", async (t) => {
         }
     );
 
-    assert.equal(data.updatedNote.archived, true);
+    assert.equal(data.updateNote.archived, true);
 
     const storedNotes = await repository.readNotes();
 
@@ -307,7 +315,7 @@ test("permanently deletes a note", async (t) => {
         { id: note.id }
     );
 
-    assert.equal(data.deletedNote.id, note.id);
+    assert.equal(data.deleteNote.id, note.id);
     assert.deepEqual(await repository.readNotes(), []);
 });
 
@@ -338,19 +346,12 @@ test("rejects deletion of nonexistent notes", async (t) => {
     );
 });
 
-test("reports missing notes under the current schema", async (t) => {
+test("returns null for a missing note", async (t) => {
     const { server } = await setup(t);
-
-    const result = await execute(server, GET_NOTE, {
+    const data = await executeSuccessfully(server, GET_NOTE, {
         id: "missing-note",
     });
-
-    assert.equal(result.data, null);
-
-    assert.match(
-        result.errors?.[0]?.message ?? "",
-        /Cannot return null for non-nullable field Query.note/
-    );
+    assert.equal(data.note, null);
 });
 
 test("rejects invalid GraphQL input", async (t) => {
@@ -425,4 +426,73 @@ test("reports storage failures without overwriting data", async (t) => {
         await readFile(notesFile, "utf-8"),
         "{invalid json"
     );
+});
+
+
+test("requires creation text", async (t) => {
+    const { server, repository } = await setup(t);
+    for (const note of [{}, { text: null }]) {
+        const result = await execute(server, CREATE_NOTE, { note });
+        assert.equal(result.errors?.[0]?.extensions.code, "BAD_USER_INPUT");
+    }
+    assert.deepEqual(await repository.readNotes(), []);
+});
+
+test("rejects server-managed creation fields", async (t) => {
+    const { server, repository } = await setup(t);
+    for (const field of ["id", "createdAt", "updatedAt"]) {
+        const result = await execute(server, CREATE_NOTE, {
+            note: { text: "Test note", [field]: "client-value" },
+        });
+        assert.equal(result.errors?.[0]?.extensions.code, "BAD_USER_INPUT");
+    }
+    assert.deepEqual(await repository.readNotes(), []);
+});
+
+test("supports explicitly archived creation", async (t) => {
+    const { server } = await setup(t);
+    const data = await executeSuccessfully(server, CREATE_NOTE, {
+        note: { text: "Archived note", archived: true },
+    });
+    assert.equal(data.createNote.archived, true);
+});
+
+test("supports legacy update and delete mutations", async (t) => {
+    const { server, repository } = await setup(t);
+    const note = await createNote(server);
+    const updated = await executeSuccessfully(server, `
+        mutation LegacyUpdate($id: ID!, $note: UpdateNoteInput!) {
+            updatedNote(id: $id, note: $note) {
+                id text archived createdAt
+            }
+        }
+    `, { id: note.id, note: { text: "Legacy update" } });
+    assert.equal(updated.updatedNote.id, note.id);
+    assert.equal(updated.updatedNote.text, "Legacy update");
+    const deleted = await executeSuccessfully(server, `
+        mutation LegacyDelete($id: ID!) {
+            deletedNote(id: $id) { id }
+        }
+    `, { id: note.id });
+    assert.equal(deleted.deletedNote.id, note.id);
+    assert.deepEqual(await repository.readNotes(), []);
+});
+
+test("marks legacy mutations as deprecated", async (t) => {
+    const { server } = await setup(t);
+    const data = await executeSuccessfully(server, `
+        {
+            __type(name: "Mutation") {
+                fields(includeDeprecated: true) {
+                    name isDeprecated deprecationReason
+                }
+            }
+        }
+    `);
+    const fields = new Map(data.__type.fields.map((field) => [field.name, field]));
+    for (const [legacy, current] of [["updatedNote", "updateNote"], ["deletedNote", "deleteNote"]]) {
+        assert.equal(fields.get(legacy).isDeprecated, true);
+        assert.ok(fields.get(legacy).deprecationReason.includes(current));
+        assert.equal(fields.get(current).isDeprecated, false);
+    }
 });
