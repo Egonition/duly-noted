@@ -1,13 +1,7 @@
-export interface GraphQLNote {
-    id: string;
-    text: string;
-    archived: boolean;
-    createdAt: string;
-    updatedAt: string;
-}
+import type { Note } from "../types/note";
 
 export interface GetAllNotesData {
-    notes: GraphQLNote[];
+    notes: Note[];
 }
 
 export interface CreateNoteInput {
@@ -16,7 +10,7 @@ export interface CreateNoteInput {
 }
 
 export interface CreateNoteData {
-    createNote: GraphQLNote;
+    createNote: Note;
 }
 
 export interface CreateNoteVariables {
@@ -29,7 +23,7 @@ export interface UpdateNoteInput {
 }
 
 export interface UpdateNoteData {
-    updateNote: GraphQLNote;
+    updateNote: Note;
 }
 
 export interface UpdateNoteVariables {
@@ -38,9 +32,7 @@ export interface UpdateNoteVariables {
 }
 
 export interface DeleteNoteData {
-    deleteNote: {
-        id: string;
-    };
+    deleteNote: Pick<Note, "id">;
 }
 
 export interface DeleteNoteVariables {

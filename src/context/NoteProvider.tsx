@@ -9,7 +9,7 @@ import {
     DELETE_NOTE,
 } from "../graphql/notes";
 import { NoteContext } from "./NoteContext";
-import type { Note } from "./types";
+import type { Note } from "../types/note";
 
 export function NoteProvider({ children }: { children: ReactNode }) {
     const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);

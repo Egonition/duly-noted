@@ -6,9 +6,10 @@ import { useNavigate } from 'react-router-dom';
 import { add, shareOutline } from 'ionicons/icons';
 import { useTranslation } from 'react-i18next';
 
+import type { Note } from "../types/note";
+
 interface NoteListPageProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  notes: any[];
+  notes: Note[];
 }
 
 const NoteListPage: React.FC<NoteListPageProps> = ({ notes }) => {

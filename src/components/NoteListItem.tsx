@@ -5,9 +5,13 @@ import dayjs from 'dayjs';
 import relativeTime from "dayjs/plugin/relativeTime";
 import ReactMarkdown from 'react-markdown';
 
+import type { Note } from "../types/note";
+
+type NoteListItemProps = Pick<Note, "id" | "text" | "updatedAt">;
+
 dayjs.extend(relativeTime);
 
-function formatDate(date: Date | string): string {
+function formatDate(date: string): string {
     const now = dayjs();
     const oneWeekAgo = now.subtract(7, 'day');
 
@@ -18,7 +22,7 @@ function formatDate(date: Date | string): string {
     }
 }
 
-export default function NoteListItem(props: { id: string, text: string, updatedAt: Date | string, onClick?: () => void}){
+export default function NoteListItem(props: NoteListItemProps){
     const { id, text, updatedAt } = props;
     const navigate = useNavigate();
     const { setSelectedNote } = useNoteContext();

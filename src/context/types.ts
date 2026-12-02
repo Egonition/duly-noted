@@ -1,10 +1,4 @@
-export interface Note {
-    id: string;
-    text: string;
-    archived: boolean;
-    createdAt: string | Date;
-    updatedAt: string | Date;
-}
+import type { Note } from "../types/note";
 
 export interface NoteContextType {
     notes: Note[];
@@ -13,11 +7,11 @@ export interface NoteContextType {
     isNewNote: boolean;
     setSelectedNote: (id: string, text: string, isNew?: boolean) => void;
     clearNote: () => void;
-    addNote: (text: string) => void;
-    updateNote: (id: string, text: string) => void;
-    deleteNote: (id: string) => void;
-    archiveNote: (id: string) => void;
-    deletePermanently: (id: string) => void;
-    shareNote: (note: Note) => void;
-    shareAllNotes: () => void;
+    addNote: (text: string) => Promise<void>;
+    updateNote: (id: string, text: string) => Promise<void>;
+    deleteNote: (id: string) => Promise<void>;
+    archiveNote: (id: string) => Promise<void>;
+    deletePermanently: (id: string) => Promise<void>;
+    shareNote: (note: Note) => Promise<void>;
+    shareAllNotes: () => Promise<void>;
 }
