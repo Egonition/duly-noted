@@ -532,3 +532,84 @@ test("masks simulated write failures and logs the original error", async (t) => 
     assert.ok(log.mock.calls.some(call => call.arguments.includes(failure)));
     assert.deepEqual(await repository.readNotes(), []);
 });
+
+test("preserves the complete note lifecycle and persisted response data", async (t) => {
+    const { server, repository } = await setup(t);
+    const note = await createNote(server, "Original");
+    const other = await createNote(server, "Unrelated");
+    const text = "# Heading\n\n    code\n";
+    const { updateNote: edited } = await executeSuccessfully(server, UPDATE_NOTE, {
+        id: note.id, note: { text, archived: true },
+    });
+    assert.equal(edited.text, text);
+    assert.equal(edited.archived, true);
+    assert.equal(edited.id, note.id);
+    assert.equal(edited.createdAt, note.createdAt);
+    assert.ok(Date.parse(edited.updatedAt) >= Date.parse(note.updatedAt));
+    assert.deepEqual(await repository.readNotes(), [{ ...edited }, { ...other }]);
+    const single = await executeSuccessfully(server, GET_NOTE, { id: note.id });
+    assert.deepEqual(single.note, edited);
+    const active = await executeSuccessfully(server, GET_NOTES, { includeArchived: false });
+    assert.deepEqual(active.notes, [other]);
+    const all = await executeSuccessfully(server, GET_NOTES, { includeArchived: true });
+    assert.deepEqual(all.notes, [edited, other]);
+    const fullDelete = `mutation DeleteFullNote($id: ID!) {
+        deleteNote(id: $id) { id text archived createdAt updatedAt }
+    }`;
+    const removed = await executeSuccessfully(server, fullDelete, { id: note.id });
+    assert.deepEqual(removed.deleteNote, edited);
+    assert.equal((await executeSuccessfully(server, GET_NOTE, { id: note.id })).note, null);
+    assert.deepEqual(await repository.readNotes(), [{ ...other }]);
+});
+
+test("preserves timestamps and persisted data for unchanged GraphQL updates", async (t) => {
+    const { server, notesFile } = await setup(t);
+    const note = await createNote(server);
+    const before = await readFile(notesFile, "utf-8");
+    const result = await executeSuccessfully(server, UPDATE_NOTE, {
+        id: note.id, note: { text: note.text, archived: note.archived },
+    });
+    assert.deepEqual(result.updateNote, note);
+    assert.equal(await readFile(notesFile, "utf-8"), before);
+});
+
+test("rejects invalid GraphQL update types and protected fields", async (t) => {
+    const { server, notesFile } = await setup(t);
+    const note = await createNote(server);
+    const before = await readFile(notesFile, "utf-8");
+    for (const input of [null, [], { text: 123 }, { archived: "true" }, { id: "replacement" }, { createdAt: note.createdAt }, { updatedAt: note.updatedAt }]) {
+        const result = await execute(server, UPDATE_NOTE, { id: note.id, note: input });
+        assert.ok(result.errors?.length);
+        assert.ok(result.errors.every(error => error.extensions.code === "BAD_USER_INPUT"));
+        assert.equal(await readFile(notesFile, "utf-8"), before);
+    }
+});
+
+test("preserves concurrent mixed GraphQL mutations", async (t) => {
+    const { server, repository } = await setup(t);
+    const note = await createNote(server, "Original");
+    const disposable = await createNote(server, "Delete me");
+    const [, , removed, created] = await Promise.all([
+        executeSuccessfully(server, UPDATE_NOTE, { id: note.id, note: { text: "Edited" } }),
+        executeSuccessfully(server, UPDATE_NOTE, { id: note.id, note: { archived: true } }),
+        executeSuccessfully(server, DELETE_NOTE, { id: disposable.id }),
+        createNote(server, "New"),
+    ]);
+    assert.equal(removed.deleteNote.id, disposable.id);
+    const { note: updated } = await executeSuccessfully(server, GET_NOTE, { id: note.id });
+    assert.equal(updated.text, "Edited");
+    assert.equal(updated.archived, true);
+    assert.equal(updated.createdAt, note.createdAt);
+    assert.deepEqual(await repository.readNotes(), [{ ...updated }, { ...created }]);
+});
+
+test("recovers GraphQL mutations after a missing note error", async (t) => {
+    const { server, repository } = await setup(t);
+    const note = await createNote(server);
+    assertApiError(await execute(server, DELETE_NOTE, { id: "missing" }), "NOT_FOUND", "Note not found.");
+    const { updateNote: updated } = await executeSuccessfully(server, UPDATE_NOTE, {
+        id: note.id, note: { text: "Recovered" },
+    });
+    assert.equal(updated.text, "Recovered");
+    assert.deepEqual(await repository.readNotes(), [{ ...updated }]);
+});

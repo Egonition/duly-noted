@@ -376,3 +376,80 @@ test("classifies missing mutations without changing storage", async (t) => {
     await assert.rejects(service.deleteNote("missing"), NoteNotFoundError);
     assert.equal(await readFile(notesFile, "utf-8"), before);
 });
+
+test("retrieves active and archived notes without changing storage", async (t) => {
+    const { service, notesFile } = await setup(t);
+    const active = await service.createNote({ text: "Active" });
+    const archived = await service.createNote({ text: "Archived", archived: true });
+    const before = await readFile(notesFile, "utf-8");
+    assert.deepEqual(await service.getNotes(), [active]);
+    assert.deepEqual(await service.getNotes(false), [active]);
+    assert.deepEqual(await service.getNotes(true), [active, archived]);
+    assert.deepEqual(await service.getNote(archived.id), archived);
+    assert.equal(await service.getNote("missing"), undefined);
+    assert.equal(await readFile(notesFile, "utf-8"), before);
+});
+
+test("combines updates and preserves omitted fields and unrelated notes", async (t) => {
+    const { service, repository } = await setup(t);
+    const note = await service.createNote({ text: "Original" });
+    const other = await service.createNote({ text: "Unrelated" });
+    const combined = await service.updateNote(note.id, { text: "Edited", archived: true });
+    assert.equal(combined.id, note.id);
+    assert.equal(combined.createdAt, note.createdAt);
+    assert.equal(combined.text, "Edited");
+    assert.equal(combined.archived, true);
+    const text = "# Heading\n\n    code\n";
+    const edited = await service.updateNote(note.id, { text });
+    assert.equal(edited.archived, true);
+    assert.equal(edited.text, text);
+    assert.deepEqual(await repository.readNotes(), [edited, other]);
+});
+
+test("rejects malformed update inputs without changing storage", async (t) => {
+    const { service, notesFile } = await setup(t);
+    const note = await service.createNote({ text: "Original" });
+    const before = await readFile(notesFile, "utf-8");
+    for (const input of [null, undefined, [], "note", { text: 123 }, { archived: "true" }, { text: "Valid", archived: 1 }]) {
+        await assert.rejects(service.updateNote(note.id, input), NoteValidationError);
+        assert.equal(await readFile(notesFile, "utf-8"), before);
+    }
+});
+
+test("prevents modification timestamps from moving backward", async (t) => {
+    const { service, repository } = await setup(t);
+    const future = "9999-01-01T00:00:00.000Z";
+    const note = { id: "future-note", text: "Original", archived: false, createdAt: future, updatedAt: future };
+    await repository.mutateNotes(notes => notes.push(note));
+    const updated = await service.updateNote(note.id, { text: "Edited" });
+    assert.deepEqual(updated, { ...note, text: "Edited" });
+    assert.deepEqual(await repository.readNotes(), [updated]);
+});
+
+test("preserves concurrent partial updates and independent mutations", async (t) => {
+    const { service, repository } = await setup(t);
+    const note = await service.createNote({ text: "Original" });
+    const disposable = await service.createNote({ text: "Delete me" });
+    const [, , deleted, created] = await Promise.all([
+        service.updateNote(note.id, { text: "Edited" }),
+        service.updateNote(note.id, { archived: true }),
+        service.deleteNote(disposable.id),
+        service.createNote({ text: "New" }),
+    ]);
+    assert.deepEqual(deleted, disposable);
+    const updated = await service.getNote(note.id);
+    assert.equal(updated.text, "Edited");
+    assert.equal(updated.archived, true);
+    assert.equal(updated.createdAt, note.createdAt);
+    assert.deepEqual(await repository.readNotes(), [updated, created]);
+});
+
+test("recovers queued service mutations after a missing note error", async (t) => {
+    const { service, repository } = await setup(t);
+    const note = await service.createNote({ text: "Original" });
+    const failure = assert.rejects(service.deleteNote("missing"), NoteNotFoundError);
+    const success = service.updateNote(note.id, { text: "Recovered" });
+    const [, updated] = await Promise.all([failure, success]);
+    assert.equal(updated.text, "Recovered");
+    assert.deepEqual(await repository.readNotes(), [updated]);
+});
