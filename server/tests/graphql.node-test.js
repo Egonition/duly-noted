@@ -75,7 +75,7 @@ const DELETE_NOTE = `
     }
 `;
 
-async function setup(t) {
+async function setup(t, wrapRepository = (repository) => repository) {
     const directory = await mkdtemp(
         join(tmpdir(), "duly-noted-graphql-")
     );
@@ -103,7 +103,7 @@ async function setup(t) {
 
     server = new ApolloServer({
         typeDefs,
-        resolvers: createResolvers(repository),
+        resolvers: createResolvers(wrapRepository(repository)),
         includeStacktraceInErrorResponses: false,
     });
 
@@ -327,10 +327,7 @@ test("rejects updates to nonexistent notes", async (t) => {
         note: { text: "Updated note" },
     });
 
-    assert.match(
-        result.errors?.[0]?.message ?? "",
-        /not found/
-    );
+    assertApiError(result, "NOT_FOUND", "Note not found.");
 });
 
 test("rejects deletion of nonexistent notes", async (t) => {
@@ -340,10 +337,7 @@ test("rejects deletion of nonexistent notes", async (t) => {
         id: "missing-note",
     });
 
-    assert.match(
-        result.errors?.[0]?.message ?? "",
-        /not found/
-    );
+    assertApiError(result, "NOT_FOUND", "Note not found.");
 });
 
 test("returns null for a missing note", async (t) => {
@@ -404,10 +398,7 @@ test("reports storage failures without overwriting data", async (t) => {
 
     const queryResult = await execute(server, GET_NOTES);
 
-    assert.match(
-        queryResult.errors?.[0]?.message ?? "",
-        /Failed to read note storage/
-    );
+    assertApiError(queryResult, "INTERNAL_SERVER_ERROR", "An unexpected server error occurred.");
 
     const mutationResult = await execute(
         server,
@@ -417,10 +408,7 @@ test("reports storage failures without overwriting data", async (t) => {
         }
     );
 
-    assert.match(
-        mutationResult.errors?.[0]?.message ?? "",
-        /Failed to read note storage/
-    );
+    assertApiError(mutationResult, "INTERNAL_SERVER_ERROR", "An unexpected server error occurred.");
 
     assert.equal(
         await readFile(notesFile, "utf-8"),
@@ -495,4 +483,63 @@ test("marks legacy mutations as deprecated", async (t) => {
         assert.ok(fields.get(legacy).deprecationReason.includes(current));
         assert.equal(fields.get(current).isDeprecated, false);
     }
+});
+
+function assertApiError(result, code, message) {
+    assert.equal(result.errors?.length, 1);
+    assert.equal(result.errors[0].extensions.code, code);
+    assert.equal(result.errors[0].message, message);
+    assert.equal(Object.hasOwn(result.errors[0].extensions, "stacktrace"), false);
+}
+
+test("classifies invalid creation content", async (t) => {
+    const { server, repository } = await setup(t);
+    for (const text of ["", " \n "]) {
+        assertApiError(await execute(server, CREATE_NOTE, { note: { text } }),
+            "BAD_USER_INPUT", "Note text cannot be empty.");
+    }
+    assertApiError(await execute(server, CREATE_NOTE, { note: { text: "Note", archived: null } }),
+        "BAD_USER_INPUT", "Archived status must be a boolean.");
+    assert.deepEqual(await repository.readNotes(), []);
+});
+
+test("classifies invalid updates without modifying storage", async (t) => {
+    const { server, notesFile } = await setup(t);
+    const note = await createNote(server);
+    const before = await readFile(notesFile, "utf-8");
+    for (const [input, message] of [
+        [{}, "At least one update field is required."],
+        [{ text: null }, "Note text cannot be empty."],
+        [{ text: " " }, "Note text cannot be empty."],
+        [{ archived: null }, "Archived status must be a boolean."],
+    ]) {
+        assertApiError(await execute(server, UPDATE_NOTE, { id: note.id, note: input }),
+            "BAD_USER_INPUT", message);
+    }
+    assert.equal(await readFile(notesFile, "utf-8"), before);
+});
+
+test("applies identical error handling to deprecated mutations", async (t) => {
+    const { server } = await setup(t);
+    const update = UPDATE_NOTE.replace("updateNote(", "updatedNote(");
+    const remove = DELETE_NOTE.replace("deleteNote(", "deletedNote(");
+    assertApiError(await execute(server, update, { id: "missing", note: {} }),
+        "BAD_USER_INPUT", "At least one update field is required.");
+    assertApiError(await execute(server, update, { id: "missing", note: { text: "Note" } }),
+        "NOT_FOUND", "Note not found.");
+    assertApiError(await execute(server, remove, { id: "missing" }),
+        "NOT_FOUND", "Note not found.");
+});
+
+test("masks simulated write failures and logs the original error", async (t) => {
+    const failure = new Error("Private storage diagnostic");
+    const log = t.mock.method(console, "error", () => {});
+    const { server, repository } = await setup(t, (repository) => ({
+        ...repository,
+        async mutateNotes() { throw failure; },
+    }));
+    assertApiError(await execute(server, CREATE_NOTE, { note: { text: "Note" } }),
+        "INTERNAL_SERVER_ERROR", "An unexpected server error occurred.");
+    assert.ok(log.mock.calls.some(call => call.arguments.includes(failure)));
+    assert.deepEqual(await repository.readNotes(), []);
 });

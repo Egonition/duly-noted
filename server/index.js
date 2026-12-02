@@ -14,6 +14,7 @@ const typeDefs = await readFile(
 const server = new ApolloServer({
     typeDefs,
     resolvers,
+    includeStacktraceInErrorResponses: false,
 });
 
 const { url } = await startStandaloneServer(server, {
