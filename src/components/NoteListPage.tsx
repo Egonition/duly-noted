@@ -1,5 +1,8 @@
 import React from 'react';
-import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonFab, IonFabButton, IonIcon } from '@ionic/react';
+import { IonFab, IonFabButton, IonIcon } from '@ionic/react';
+import PageLayout from './PageLayout';
+import EmptyState from './EmptyState';
+import NoteCard from './NoteCard';
 import NoteListItem from './NoteListItem';
 import { useNoteContext } from '../context/useNoteContext';
 import { useNavigate } from 'react-router-dom';
@@ -28,63 +31,37 @@ const NoteListPage: React.FC<NoteListPageProps> = ({ notes }) => {
   };
 
   return (
-    <IonPage>
-      <IonHeader>
-        <IonToolbar>
-          <IonTitle>{t("noteListTitle")}</IonTitle>
-        </IonToolbar>
-      </IonHeader>
+    <PageLayout title={t("noteListTitle")} condensed>
+      <div className="noteListPage" style={{ padding: '16px' }}>
+        {notes.length === 0 ? (
+          <EmptyState message={t("noNotesYet")} />
+        ) : (
+          notes.map(note => (
+            <NoteCard
+              key={note.id}
+            >
+              <NoteListItem
+                id={note.id}
+                text={note.text}
+                updatedAt={note.updatedAt}
+                onSelect={handleSelectNote}
+              />
+            </NoteCard>
+          ))
+        )}
+      </div>
+      <IonFab horizontal='end' vertical='bottom' slot='fixed' style={{ bottom: '72px' }}>
+        <IonFabButton onClick={handleAddNote}>
+          <IonIcon icon={add} />
+        </IonFabButton>
+      </IonFab>
 
-      <IonContent fullscreen>
-        <IonHeader collapse="condense">
-          <IonToolbar>
-            <IonTitle size="large">{t("noteListTitle")}</IonTitle>
-          </IonToolbar>
-        </IonHeader>
-
-        <div className="noteListPage" style={{ padding: '16px' }}>
-          {notes.length === 0 ? (
-            <p style={{ textAlign: 'center', marginTop: '20px', color: '#666' }}>
-              {t("noNotesYet")}
-            </p>
-          ) : (
-            notes.map(note => (
-              <div
-                key={note.id}
-                style={{
-                  background: '#fff',
-                  borderRadius: '10px',
-                  boxShadow: '0 2px 6px rgba(0,0,0,0.1)',
-                  padding: '12px 16px',
-                  marginBottom: '12px',
-                  cursor: 'pointer',
-                  transition: 'transform 0.1s',
-                  color: '#222'
-                }}
-                onClick={() => handleSelectNote(note.id)}
-              >
-                <NoteListItem
-                  id={note.id}
-                  text={note.text}
-                  updatedAt={note.updatedAt}
-                />
-              </div>
-            ))
-          )}
-        </div>
-        <IonFab horizontal='end' vertical='bottom' slot='fixed' style={{ bottom: '72px' }}>
-          <IonFabButton onClick={handleAddNote}>
-            <IonIcon icon={add} />
-          </IonFabButton>
-        </IonFab>
-
-        <IonFab horizontal="start" vertical="bottom" slot="fixed" style={{ bottom: '72px' }}>
-          <IonFabButton onClick={shareAllNotes}>
-            <IonIcon icon={shareOutline} />
-          </IonFabButton>
-        </IonFab>
-      </IonContent>
-    </IonPage>
+      <IonFab horizontal="start" vertical="bottom" slot="fixed" style={{ bottom: '72px' }}>
+        <IonFabButton onClick={shareAllNotes}>
+          <IonIcon icon={shareOutline} />
+        </IonFabButton>
+      </IonFab>
+    </PageLayout>
   );
 };
 

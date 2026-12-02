@@ -1,4 +1,3 @@
-import './Tab1.css';
 import NoteListPage from '../components/NoteListPage';
 import { useNoteContext } from '../context/useNoteContext';
 

@@ -2,6 +2,7 @@ import React from 'react';
 import type { Preview } from '@storybook/react-vite'
 import { IonApp } from '@ionic/react';
 import { MemoryRouter } from "react-router-dom";
+import "../src/i18next";
 
 // Default CSS
 import '@ionic/react/css/core.css';

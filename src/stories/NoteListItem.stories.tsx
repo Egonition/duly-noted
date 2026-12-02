@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { NoteContext } from '../context/NoteContext';
-import { makeNoteContext } from './noteFixtures';
+import { fn } from 'storybook/test';
 import NoteListItem from '../components/NoteListItem';
 
 const meta: Meta<typeof NoteListItem> = {
     title: 'Components/NoteListItem',
     component: NoteListItem,
-    decorators: [(Story) => <NoteContext.Provider value={makeNoteContext()}><Story /></NoteContext.Provider>],
+    tags: ['autodocs'],
+    args: { onSelect: fn() },
 };
 
 export default meta;
