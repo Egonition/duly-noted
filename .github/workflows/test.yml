@@ -36,7 +36,7 @@ jobs:
         run: npm run lint
 
       - name: Run frontend tests
-        run: npm run test.unit -- --run
+        run: npx run vitest
 
       - name: Run backend tests
         run: npm run test:server

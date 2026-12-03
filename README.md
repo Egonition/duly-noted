@@ -201,7 +201,7 @@ The project includes frontend unit and component tests, backend unit and integra
 |---|---|
 | `npm run typecheck` | Verify TypeScript types |
 | `npm run lint` | Check code quality |
-| `npm run test.unit -- --run` | Run frontend tests |
+| `npm run vitest` | Run frontend tests |
 | `npm run test:server` | Run backend tests |
 | `npm run test.e2e` | Run Cypress end-to-end tests |
 | `npm run build` | Verify the production build |
