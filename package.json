@@ -15,8 +15,8 @@
     "build-storybook": "storybook build",
     "typecheck": "tsc -b",
     "analyze": "npm run typecheck && vite build --mode analyze",
-    "server": "node server/index.js",
-    "server:dev": "node --watch server/index.js",
+    "server": "node --env-file-if-exists=.env server/index.js",
+    "server:dev": "node --env-file-if-exists=.env --watch server/index.js",
     "test:server": "node --test server/tests/*.node-test.js"
   },
   "dependencies": {
@@ -68,5 +68,5 @@
     "vitest": "^5.1.2"
   },
   "overrides": {},
-  "description": "An Ionic project"
+  "description": "A note-taking application built with Ionic, React, TypeScript, and GraphQL."
 }

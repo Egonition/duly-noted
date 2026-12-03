@@ -59,7 +59,7 @@ setupIonicReact();
 
 const client = new ApolloClient({
     link: new HttpLink({
-        uri: "http://localhost:3030"
+        uri: import.meta.env.VITE_GRAPHQL_URL?.trim() || "http://localhost:3030"
     }),
     cache: createNoteCache()
 });

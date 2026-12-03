@@ -41,3 +41,8 @@ reports/
 
 # Backend runtime data
 /server/data/
+
+# Local environment configuration
+.env
+.env.*
+!.env.example
