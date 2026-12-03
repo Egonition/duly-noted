@@ -1,3 +1,4 @@
+import "../theme/variables.css";
 import { useTranslation } from 'react-i18next';
 
 interface NoteEditorActionsProps {
@@ -15,18 +16,18 @@ export default function NoteEditorActions({
 }: NoteEditorActionsProps) {
   const { t } = useTranslation();
   return (
-    <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+    <div className="editor-actions">
         <button
           disabled={pending}
           onClick={onSave}
-          style={{ flex: 1, padding: '12px', borderRadius: '8px', background: '#3880ff', color: '#fff', border: 'none', cursor: 'pointer' }}
+          className="action-button action-primary"
         >
           {t("save")}
         </button>
         <button
           disabled={pending}
           onClick={onCancel}
-          style={{ flex: 1, padding: '12px', borderRadius: '8px', background: '#ccc', color: '#222', border: 'none', cursor: 'pointer' }}
+          className="action-button action-secondary"
         >
           {t("cancel")}
         </button>
@@ -36,14 +37,14 @@ export default function NoteEditorActions({
             <button
           disabled={pending}
               onClick={onArchive}
-              style={{ flex: 1, padding: '12px', borderRadius: '8px', background: '#10dc60', color: '#fff', border: 'none', cursor: 'pointer' }}
+              className="action-button action-secondary"
             >
               {t("archive")}
             </button>
             <button
           disabled={pending}
               onClick={onDelete}
-              style={{ flex: 1, padding: '12px', borderRadius: '8px', background: '#eb445a', color: '#fff', border: 'none', cursor: 'pointer' }}
+              className="action-button action-danger"
             >
               {t("delete")}
             </button>
@@ -54,17 +55,9 @@ export default function NoteEditorActions({
           <button
           disabled={pending}
             onClick={onShare}
-            style={{
-              flex: 1,
-              padding: '12px',
-              borderRadius: '8px',
-              background: '#5260ff',
-              color: '#fff',
-              border: 'none',
-              cursor: 'pointer'
-            }}
+            className="action-button action-secondary"
           >
-            {t("Share")}
+            {t("share")}
           </button>
         )}
       </div>

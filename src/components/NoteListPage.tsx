@@ -53,13 +53,13 @@ const NoteListPage: React.FC<NoteListPageProps> = ({ notes }) => {
 
   return (
     <PageLayout title={t("noteListTitle")} condensed>
-      <div className="noteListPage" style={{ padding: '16px' }}>
+      <div className="noteListPage">
         <NoteQueryStatus />
         <ErrorMessage message={shareError ? t(shareError) : ""} />
         {notes.length === 0 ? (
           hasLoaded && !loading && !queryError && <EmptyState message={t("noNotesYet")} />
         ) : (
-          notes.map(note => (
+          <div className="note-grid">{notes.map(note => (
             <NoteCard
               key={note.id}
             >
@@ -70,17 +70,17 @@ const NoteListPage: React.FC<NoteListPageProps> = ({ notes }) => {
                 onSelect={handleSelectNote}
               />
             </NoteCard>
-          ))
+          ))}</div>
         )}
       </div>
-      <IonFab horizontal='end' vertical='bottom' slot='fixed' style={{ bottom: '72px' }}>
-        <IonFabButton onClick={handleAddNote}>
+      <IonFab horizontal='end' vertical='bottom' slot='fixed' className="note-fab">
+        <IonFabButton onClick={handleAddNote} aria-label={t("newNoteHeading")}>
           <IonIcon icon={add} />
         </IonFabButton>
       </IonFab>
 
-      <IonFab horizontal="start" vertical="bottom" slot="fixed" style={{ bottom: '72px' }}>
-        <IonFabButton onClick={handleShareAll} disabled={sharing || !hasLoaded || notes.length === 0}>
+      <IonFab horizontal="start" vertical="bottom" slot="fixed" className="note-fab">
+        <IonFabButton onClick={handleShareAll} aria-label={t("shareAllLabel")} disabled={sharing || !hasLoaded || notes.length === 0}>
           <IonIcon icon={shareOutline} />
         </IonFabButton>
       </IonFab>

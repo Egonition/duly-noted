@@ -45,13 +45,13 @@ export default function ArchivedNoteListPage({ notes }: { notes: Note[] }) {
 
   return (
     <PageLayout title={t("archivedNotesTitle")}>
-      <ErrorMessage message={error ? t("deletePermanentlyError") : ""} />
-      <div className="noteListPage" style={{ padding: '16px' }}>
+      <div className="noteListPage">
+        <ErrorMessage message={error ? t("deletePermanentlyError") : ""} />
         <NoteQueryStatus />
         {notes.length === 0 ? (
           hasLoaded && !loading && !queryError && <EmptyState message={t("noArchivedNotes")} />
         ) : (
-          notes.map(note => (
+          <div className="note-grid">{notes.map(note => (
             <ArchivedNoteListItem
               key={note.id}
               note={note}
@@ -59,7 +59,7 @@ export default function ArchivedNoteListPage({ notes }: { notes: Note[] }) {
               onSelect={handleSelectNote}
               onDelete={handleDeleteRequest}
             />
-          ))
+          ))}</div>
         )}
       </div>
 

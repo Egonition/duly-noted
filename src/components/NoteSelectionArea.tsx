@@ -1,3 +1,4 @@
+import "../theme/variables.css";
 import type { ReactNode } from 'react';
 
 interface NoteSelectionAreaProps {
@@ -9,7 +10,7 @@ interface NoteSelectionAreaProps {
 export default function NoteSelectionArea({ children, className, onSelect }: NoteSelectionAreaProps) {
   return (
     <div
-      className={className}
+      className={`note-selection ${className ?? ""}`}
       role="button"
       tabIndex={0}
       onClick={onSelect}

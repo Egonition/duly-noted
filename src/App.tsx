@@ -11,7 +11,7 @@ import {
   setupIonicReact
 } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
-import { ellipse, square, triangle } from 'ionicons/icons';
+import { createOutline, archiveOutline, documentTextOutline } from 'ionicons/icons';
 import NotesPage from './pages/NotesPage';
 import EditorPage from './pages/EditorPage';
 import ArchivedPage from './pages/ArchivedPage';
@@ -90,15 +90,15 @@ const AppTabs: React.FC = () => {
 
       <IonTabBar slot="bottom">
         <IonTabButton tab="notes" href={routes.notes}>
-          <IonIcon aria-hidden="true" icon={triangle} />
+          <IonIcon aria-hidden="true" icon={documentTextOutline} />
           <IonLabel>{t("noteListTitle")}</IonLabel>
         </IonTabButton>
         <IonTabButton tab="editor" href={routes.newNote}>
-          <IonIcon aria-hidden="true" icon={ellipse} />
+          <IonIcon aria-hidden="true" icon={createOutline} />
           <IonLabel>{t("addNewNote")}</IonLabel>
         </IonTabButton>
         <IonTabButton tab="archived" href={routes.archived}>
-          <IonIcon aria-hidden="true" icon={square} />
+          <IonIcon aria-hidden="true" icon={archiveOutline} />
           <IonLabel>{t("archivedNotesTitle")}</IonLabel>
         </IonTabButton>
       </IonTabBar>

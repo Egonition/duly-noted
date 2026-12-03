@@ -2,6 +2,12 @@ const translations = {
   en: {
     translation: {
       noteListTitle: "Notes",
+      newNoteHeading: "New note",
+      editNoteHeading: "Edit note",
+      noteContent: "Note content",
+      notePlaceholder: "Write your note here…",
+      share: "Share",
+      shareAllLabel: "Share all notes",
       tryAgain: "Try Again",
       loadingNotes: "Loading notes...",
       loadingNotesMessage: "Retrieving your notes. Please wait.",
@@ -46,6 +52,12 @@ const translations = {
   es: {
     translation: {
       noteListTitle: "Notas",
+      newNoteHeading: "Nueva nota",
+      editNoteHeading: "Editar nota",
+      noteContent: "Contenido de la nota",
+      notePlaceholder: "Escribe tu nota aquí…",
+      share: "Compartir",
+      shareAllLabel: "Compartir todas las notas",
       tryAgain: "Intentar de nuevo",
       loadingNotes: "Cargando notas...",
       loadingNotesMessage: "Recuperando tus notas. Espera un momento.",

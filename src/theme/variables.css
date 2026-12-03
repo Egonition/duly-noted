@@ -1,2 +1,65 @@
-/* For information on how to create your own theme, please see:
-http://ionicframework.com/docs/theming/ */
+/* Duly Noted — shared application theme */
+:root {
+  --dn-bg: #f4f6fb; --dn-surface: #fff; --dn-text: #18243a;
+  --dn-muted: #52627a; --dn-border: #dce3ef; --dn-accent: #315cce;
+  --dn-on-accent: #fff; --dn-soft: #eaf0ff; --dn-danger: #a6263b;
+  --dn-error-bg: #fff0f2; --dn-error-border: #f1b9c3;
+  --dn-shadow: 0 4px 18px #18243a09;
+  --ion-font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ion-color-primary: #315cce; --ion-color-primary-rgb: 49,92,206;
+  --ion-color-primary-contrast: #fff; --ion-color-primary-contrast-rgb: 255,255,255;
+  --ion-color-primary-shade: #2b51b5; --ion-color-primary-tint: #466cd3;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --dn-bg: #101827; --dn-surface: #1b2638; --dn-text: #edf2fb;
+    --dn-muted: #b0bed3; --dn-border: #35445b; --dn-accent: #a9bfff;
+    --dn-on-accent: #142344; --dn-soft: #293b60; --dn-danger: #ffb3bd;
+    --dn-error-bg: #39232f; --dn-error-border: #704052; --dn-shadow: none;
+  }
+}
+body { background: var(--dn-bg); color: var(--dn-text); }
+.app-content { --background: var(--dn-bg); --color: var(--dn-text); }
+ion-toolbar { --background: var(--dn-surface); --color: var(--dn-text); --border-color: var(--dn-border); }
+.app-header ion-toolbar { --min-height: 68px; }
+.app-brand { font-weight: 750; letter-spacing: -.035em; color: var(--dn-accent); }
+.page-title { margin-inline-start: 16px; padding-inline-start: 16px; border-inline-start: 1px solid var(--dn-border); font-size: .85em; font-weight: 500; color: var(--dn-muted); }
+ion-tab-bar { --background: var(--dn-surface); --border: 1px solid var(--dn-border); }
+ion-tab-button { --color: var(--dn-muted); --color-selected: var(--dn-accent); }
+ion-tab-button ion-label { font-weight: 600; }
+.noteListPage { max-width: 1120px; margin: 0 auto; padding: clamp(16px, 4vw, 40px); padding-bottom: 112px; }
+.note-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 16px; align-items: stretch; }
+.note-card { background: var(--dn-surface); color: var(--dn-text); border: 1px solid var(--dn-border); border-radius: 16px; padding: 20px; box-shadow: var(--dn-shadow); min-width: 0; overflow-wrap: anywhere; }
+.note-card--stacked { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+.note-card:hover { border-color: var(--dn-accent); }
+.note-selection { cursor: pointer; border-radius: 8px; min-width: 0; }
+.note-selection:focus-visible, .action-button:focus-visible, .note-input:focus-visible { outline: 3px solid var(--dn-accent); outline-offset: 3px; }
+.noteListItem { line-height: 1.6; }
+.noteListItem > :first-child { margin-top: 0; }
+.noteListItem h1, .noteListItem h2, .noteListItem h3 { font-size: 1.15rem; }
+.noteListItem img { max-width: 100%; height: auto; }
+.noteListItem pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.note-link { text-decoration: underline; }
+.note-date { color: var(--dn-muted); font-size: .78rem; margin: 18px 0 0; line-height: 1.5; }
+.archived-text { white-space: pre-wrap; line-height: 1.6; }
+.permanent-delete { --border-radius: 10px; --box-shadow: none; text-transform: none; }
+.note-fab { bottom: 16px; }
+.note-fab ion-fab-button { --background: var(--dn-accent); --color: var(--dn-on-accent); --box-shadow: var(--dn-shadow); }
+.note-editor { max-width: 860px; margin: clamp(16px, 4vw, 40px) auto; width: calc(100% - 32px); padding: clamp(16px, 4vw, 32px); background: var(--dn-surface); color: var(--dn-text); border: 1px solid var(--dn-border); border-radius: 20px; box-shadow: var(--dn-shadow); }
+.note-editor h2 { margin: 0 0 20px; font-size: 1.5rem; font-weight: 700; letter-spacing: -.025em; }
+.note-input { display: block; width: 100%; box-sizing: border-box; min-height: 260px; min-height: clamp(260px, 42vh, 480px); padding: 18px; border: 1px solid var(--dn-border); border-radius: 12px; background: var(--dn-bg); color: var(--dn-text); font: inherit; line-height: 1.65; resize: vertical; margin-bottom: 20px; }
+.note-input::placeholder { color: var(--dn-muted); }
+.editor-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.action-button { font: inherit; font-size: .9rem; font-weight: 650; border: 1px solid var(--dn-border); border-radius: 10px; min-height: 44px; padding: 10px 18px; cursor: pointer; flex: 1 1 auto; }
+.action-primary { background: var(--dn-accent); color: var(--dn-on-accent); border-color: var(--dn-accent); }
+.action-secondary { background: var(--dn-surface); color: var(--dn-text); }
+.action-danger { background: var(--dn-error-bg); color: var(--dn-danger); border-color: var(--dn-error-border); }
+.action-button:hover:not(:disabled) { filter: brightness(.94); }
+.action-button:disabled, .note-input:disabled { opacity: .6; cursor: not-allowed; }
+.empty-state, .status-message { max-width: 680px; margin: 24px auto; padding: 32px 20px; text-align: center; border: 1px dashed var(--dn-border); border-radius: 16px; color: var(--dn-muted); background: var(--dn-surface); }
+.status-message h2 { font-size: 1.2rem; color: var(--dn-text); font-weight: 700; }
+.status-message p { line-height: 1.6; }
+.status-message ion-spinner { color: var(--dn-accent); vertical-align: middle; margin-inline-end: 8px; }
+.status-compact { padding: 12px; margin: 0 0 16px; }
+.status-error, .error-message { background: var(--dn-error-bg); color: var(--dn-danger); border: 1px solid var(--dn-error-border); }
+.error-message { padding: 12px 16px; border-radius: 10px; margin: 0 0 16px; font-size: .9rem; line-height: 1.5; }
+@media (max-width: 480px) { .page-title { margin-inline-start: 8px; padding-inline-start: 8px; } .note-card { padding: 16px; } .action-button { flex-basis: 40%; } }

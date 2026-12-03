@@ -1,3 +1,4 @@
+import "../theme/variables.css";
 import { IonButton, IonSpinner } from '@ionic/react';
 
 export interface StatusAction {
@@ -13,7 +14,7 @@ export default function StatusMessage({ kind, title, message, actions = [], comp
     compact?: boolean;
 }) {
     return (
-        <section className="ion-padding ion-text-center">
+        <section className={`status-message status-${kind}${compact ? " status-compact" : ""}`}>
             <div role={kind === 'error' ? 'alert' : 'status'}>
                 {kind === 'loading' && <IonSpinner aria-hidden="true" />}
                 {compact ? <span>{title}</span> : <h2>{title}</h2>}

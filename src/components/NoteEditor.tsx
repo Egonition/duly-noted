@@ -1,3 +1,4 @@
+import "../theme/variables.css";
 import type { Note } from '../types/note';
 import { useState } from 'react';
 import ConfirmDialog from './ConfirmDialog';
@@ -26,35 +27,19 @@ export default function NoteEditor({ noteId, note }: { noteId: string | undefine
   }
 
   return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      padding: '16px',
-      maxWidth: '600px',
-      margin: '16px auto',
-      background: '#fff',
-      borderRadius: '10px',
-      boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
-    }}>
-      <h2 style={{ marginBottom: '12px', color: '#222' }}>
-        {isNewNote ? t("addNewNote") : selectedNoteId ? t("editingNote", { id: selectedNoteId }) : ""}
+    <div className="note-editor">
+      <h2>
+        {isNewNote ? t("newNoteHeading") : selectedNoteId ? t("editNoteHeading") : ""}
       </h2>
 
       <ErrorMessage message={error ? t(error) : ""} />
       <textarea
+        aria-label={t("noteContent")}
+        placeholder={t("notePlaceholder")}
         disabled={pending}
         value={noteText}
         onChange={(e) => setNoteText(e.target.value)}
-        style={{
-          width: '100%',
-          minHeight: '150px',
-          padding: '12px',
-          fontSize: '16px',
-          borderRadius: '8px',
-          border: '1px solid #ccc',
-          marginBottom: '16px',
-          resize: 'vertical'
-        }}
+        className="note-input"
       />
 
       <NoteEditorActions

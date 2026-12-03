@@ -14,7 +14,7 @@ export default function NoteListItem({ id, text, updatedAt, onSelect }: NoteList
       <ReactMarkdown
         components={{
           a: ({ children }) => (
-            <span style={{ textDecoration: 'underline' }}>
+            <span className="note-link">
               {children}
             </span>
           ),
@@ -22,7 +22,7 @@ export default function NoteListItem({ id, text, updatedAt, onSelect }: NoteList
       >
         {formatNotePreview(text)}
       </ReactMarkdown>
-      <p>Last updated: {formatDate(updatedAt)}</p>
+      <p className="note-date">Last updated: {formatDate(updatedAt)}</p>
     </NoteSelectionArea>
   );
 }

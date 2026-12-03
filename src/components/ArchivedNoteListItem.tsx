@@ -17,15 +17,16 @@ export default function ArchivedNoteListItem({ note, pending, onSelect, onDelete
   return (
     <NoteCard stacked>
       <NoteSelectionArea onSelect={() => onSelect(note.id)}>
-        <div style={{ fontSize: '16px', fontWeight: 500, marginBottom: '8px' }}>
+        <div className="archived-text">
           {note.text}
         </div>
-        <div style={{ fontSize: '12px', color: '#999', marginBottom: '12px' }}>
+        <div className="note-date">
           {formatArchivedDate(note.updatedAt)}
         </div>
       </NoteSelectionArea>
       <IonButton
         disabled={pending}
+        className="permanent-delete"
         color="danger"
         size="small"
         expand="block"
