@@ -1,5 +1,7 @@
 # Duly Noted
 
+[![CI](https://github.com/Egonition/duly-noted/actions/workflows/test.yml/badge.svg)](https://github.com/Egonition/duly-noted/actions/workflows/test.yml)
+
 Duly Noted is a responsive note-taking application that allows users to create, edit, organize, archive, and share notes through a simple and modern interface.
 
 Originally developed as a college project in 2025, the application was modernized in 2026 to improve its architecture, maintainability, reliability, test coverage, and user experience.
