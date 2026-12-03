@@ -17,11 +17,11 @@ export default function NoteEditor({ noteId, note }: { noteId: string | undefine
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
   const { t } = useTranslation();
 
-  const { loading, queryError } = useNoteContext();
+  const { loading, queryError, retryNotes } = useNoteContext();
 
   if (showEmptyState) {
-    if (queryError) return <RouteStatus kind="error" />;
     if (loading) return <RouteStatus kind="loading" />;
+    if (queryError) return <RouteStatus kind="error" onRetry={() => { void retryNotes(); }} />;
     return <RouteStatus kind="missing" />;
   }
 
@@ -40,7 +40,7 @@ export default function NoteEditor({ noteId, note }: { noteId: string | undefine
         {isNewNote ? t("addNewNote") : selectedNoteId ? t("editingNote", { id: selectedNoteId }) : ""}
       </h2>
 
-      <ErrorMessage message={error} />
+      <ErrorMessage message={error ? t(error) : ""} />
       <textarea
         disabled={pending}
         value={noteText}

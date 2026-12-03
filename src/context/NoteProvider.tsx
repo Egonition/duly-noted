@@ -1,12 +1,33 @@
 import type { ReactNode } from "react";
+import { useRef } from "react";
 import { useQuery, useMutation } from "@apollo/client/react";
 import { GET_ALL_NOTES, CREATE_NOTE, UPDATE_NOTE, DELETE_NOTE } from "../graphql/notes";
 import { NoteContext } from "./NoteContext";
+import { shareContent } from "../utils/shareContent";
 import type { Note } from "../types/note";
 
 export function NoteProvider({ children }: { children: ReactNode }) {
-    const { data, loading, error } = useQuery(GET_ALL_NOTES);
-    const notes = data?.notes ?? [];
+    const { data, previousData, loading, error, refetch } = useQuery(GET_ALL_NOTES, {
+        notifyOnNetworkStatusChange: true,
+    });
+    const availableData = data ?? previousData;
+    const hasLoaded = availableData !== undefined;
+    const refreshing = loading && hasLoaded;
+    const notes = availableData?.notes ?? [];
+    const retryPending = useRef(false);
+    const sharePending = useRef(false);
+
+    const retryNotes = async () => {
+        if (loading || retryPending.current) return;
+        retryPending.current = true;
+        try {
+            await refetch();
+        } catch {
+            // The query exposes the failure through its error state.
+        } finally {
+            retryPending.current = false;
+        }
+    };
     const activeNotes = notes.filter(note => !note.archived);
     const archivedNotes = notes.filter(note => note.archived);
 
@@ -51,51 +72,21 @@ export function NoteProvider({ children }: { children: ReactNode }) {
     };
     const deletePermanently = deleteNote;
 
-    const shareNote = async (note: Note) => {
-        if (!navigator.share) {
-            console.warn("Web Share API not supported in this browser.");
-            return;
-        }
-
-        try {
-            await navigator.share({
-                title: "Duly Noted - Share Note",
-                text: note.text,
-            });
-        } catch (error) {
-            console.error("Error sharing note:", error);
-        }
-    };
+    const shareNote = (note: Note) => shareContent({
+        title: "Duly Noted - Share Note",
+        text: note.text,
+    }, sharePending);
 
     const shareAllNotes = async () => {
-        if (!navigator.share) {
-            console.warn("Web Share API not supported in this browser.");
-            return;
-        }
-
-        const nonArchivedNotes = activeNotes;
-
-        if (nonArchivedNotes.length === 0) {
-            console.warn("No notes available to share.");
-            return;
-        }
-
-        const textToShare = nonArchivedNotes
-            .map(note => note.text)
-            .join("\n");
-
-        try {
-            await navigator.share({
-                title: "Duly Noted - Share All Notes",
-                text: textToShare,
-            });
-        } catch (error) {
-            console.error("Error sharing all notes:", error);
-        }
+        if (activeNotes.length === 0) return;
+        await shareContent({
+            title: "Duly Noted - Share All Notes",
+            text: activeNotes.map(note => note.text).join("\n"),
+        }, sharePending);
     };
 
     return (
-        <NoteContext.Provider value={{ loading, queryError: Boolean(error), notes, activeNotes, archivedNotes,
+        <NoteContext.Provider value={{ loading, queryError: !loading && Boolean(error), hasLoaded, refreshing, retryNotes, notes, activeNotes, archivedNotes,
             addNote, updateNote,
             deleteNote, archiveNote, deletePermanently, shareNote, shareAllNotes }}>
             {children}

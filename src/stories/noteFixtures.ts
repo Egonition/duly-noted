@@ -11,6 +11,9 @@ export function makeNoteContext(overrides: Partial<NoteContextType> = {}): NoteC
     return {
         loading: false,
         queryError: false,
+        hasLoaded: !overrides.loading && !overrides.queryError,
+        refreshing: false,
+        retryNotes: async () => {},
         notes,
         activeNotes: notes.filter(note => !note.archived),
         archivedNotes: notes.filter(note => note.archived),

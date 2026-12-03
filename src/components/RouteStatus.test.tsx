@@ -27,4 +27,12 @@ describe('RouteStatus', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Return to Notes' }));
         expect(navigate).toHaveBeenCalledWith('/notes', { replace: true });
     });
+    it('offers retry without navigating when supplied', () => {
+        navigate.mockClear();
+        const retry = vi.fn();
+        render(<RouteStatus kind="error" onRetry={retry} />);
+        fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
+        expect(retry).toHaveBeenCalledTimes(1);
+        expect(navigate).not.toHaveBeenCalled();
+    });
 });

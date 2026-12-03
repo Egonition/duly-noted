@@ -98,4 +98,80 @@ describe('NoteProvider', () => {
         expect(result.current.loading).toBe(false);
         expect(result.current.notes).toEqual([]);
     });
+    it('distinguishes a successful empty collection from initial loading', async () => {
+        const wrapper = ({ children }: { children: ReactNode }) => (
+            <MockedProvider cache={createNoteCache()} mocks={[{ request: { query: GET_ALL_NOTES }, result: { data: { notes: [] } } }]}>
+                <NoteProvider>{children}</NoteProvider>
+            </MockedProvider>
+        );
+        const { result } = renderHook(() => useNoteContext(), { wrapper });
+        expect(result.current.hasLoaded).toBe(false);
+        await waitFor(() => expect(result.current.hasLoaded).toBe(true));
+        expect(result.current.notes).toEqual([]);
+        expect(result.current.queryError).toBe(false);
+    });
+
+    it('recovers from an initial query failure through retry', async () => {
+        const wrapper = ({ children }: { children: ReactNode }) => (
+            <MockedProvider cache={createNoteCache()} mocks={[
+                { request: { query: GET_ALL_NOTES }, error: new Error('Offline') },
+                { request: { query: GET_ALL_NOTES }, result: { data: { notes: [first] } } },
+            ]}>
+                <NoteProvider>{children}</NoteProvider>
+            </MockedProvider>
+        );
+        const { result } = renderHook(() => useNoteContext(), { wrapper });
+        await waitFor(() => expect(result.current.queryError).toBe(true));
+        expect(result.current.hasLoaded).toBe(false);
+        await act(async () => { await result.current.retryNotes(); });
+        await waitFor(() => expect(result.current.notes).toEqual([first]));
+        expect(result.current.queryError).toBe(false);
+        expect(result.current.hasLoaded).toBe(true);
+    });
+
+    it('preserves retrieved notes after a failed refresh and allows recovery', async () => {
+        const wrapper = ({ children }: { children: ReactNode }) => (
+            <MockedProvider cache={createNoteCache()} mocks={[
+                { request: { query: GET_ALL_NOTES }, result: { data: { notes: [first] } } },
+                { request: { query: GET_ALL_NOTES }, error: new Error('Offline') },
+                { request: { query: GET_ALL_NOTES }, result: { data: { notes: [second] } } },
+            ]}>
+                <NoteProvider>{children}</NoteProvider>
+            </MockedProvider>
+        );
+        const { result } = renderHook(() => useNoteContext(), { wrapper });
+        await waitFor(() => expect(result.current.hasLoaded).toBe(true));
+        await act(async () => { await result.current.retryNotes(); });
+        await waitFor(() => expect(result.current.queryError).toBe(true));
+        expect(result.current.notes).toEqual([first]);
+        expect(result.current.hasLoaded).toBe(true);
+        await act(async () => { await result.current.retryNotes(); });
+        await waitFor(() => expect(result.current.notes).toEqual([second]));
+        expect(result.current.queryError).toBe(false);
+    });
+
+    it('exposes refreshing and ignores duplicate retry requests', async () => {
+        const response = vi.fn(() => ({ data: { notes: [second] } }));
+        const wrapper = ({ children }: { children: ReactNode }) => (
+            <MockedProvider cache={createNoteCache()} mocks={[
+                { request: { query: GET_ALL_NOTES }, result: { data: { notes: [first] } } },
+                { request: { query: GET_ALL_NOTES }, delay: 200, result: response },
+            ]}>
+                <NoteProvider>{children}</NoteProvider>
+            </MockedProvider>
+        );
+        const { result } = renderHook(() => useNoteContext(), { wrapper });
+        await waitFor(() => expect(result.current.hasLoaded).toBe(true));
+        let pending: Promise<void> = Promise.resolve();
+        act(() => {
+            pending = result.current.retryNotes();
+            void result.current.retryNotes();
+        });
+        await waitFor(() => expect(result.current.refreshing).toBe(true));
+        expect(result.current.notes).toEqual([first]);
+        await act(async () => { await pending; });
+        await waitFor(() => expect(result.current.notes).toEqual([second]));
+        expect(result.current.refreshing).toBe(false);
+        expect(response).toHaveBeenCalledTimes(1);
+    });
 });

@@ -5,6 +5,10 @@ import { useNavigate } from 'react-router-dom';
 import { useIonViewWillEnter, useIonViewWillLeave } from '@ionic/react';
 import { useNoteContext } from '../context/useNoteContext';
 
+import { ShareUnsupportedError } from '../utils/shareContent';
+
+type MutationError = 'createNoteError' | 'updateNoteError' | 'archiveNoteError' | 'deleteNoteError';
+
 export function useNoteEditor(
     noteId: string | undefined,
     selectedNote: Note | undefined
@@ -29,7 +33,7 @@ export function useNoteEditor(
     const noteText = draft ?? selectedNote?.text ?? "";
 
     const [pending, setPending] = useState(false);
-    const [error, setError] = useState("");
+    const [error, setError] = useState<MutationError | "shareNoteError" | "shareUnsupported" | "">("");
 
     const busy = useRef(false);
     const mounted = useRef(true);
@@ -64,7 +68,8 @@ export function useNoteEditor(
 
     const runOperation = async (
         operation: () => Promise<void>,
-        destination: string
+        destination: string,
+        errorKey: MutationError
     ) => {
         if (busy.current || !active.current) return;
 
@@ -88,9 +93,7 @@ export function useNoteEditor(
             }
         } catch {
             if (isCurrentSession()) {
-                setError(
-                    "Unable to complete note operation. Please try again."
-                );
+                setError(errorKey);
             }
         } finally {
             busy.current = false;
@@ -101,33 +104,44 @@ export function useNoteEditor(
         }
     };
 
-    const handleSave = () => runOperation(async () => {
+    const handleSave = () => {
         const text = noteText.trim();
-
         if (selectedNoteId && !text) {
-            await deleteNote(selectedNoteId);
-        } else if (selectedNoteId) {
-            await updateNote(selectedNoteId, text);
-        } else {
-            await addNote(text);
+            return runOperation(() => deleteNote(selectedNoteId), returnDestination, 'deleteNoteError');
         }
-    }, returnDestination);
-
-    const handleDeleteConfirmed = () => runOperation(async () => {
         if (selectedNoteId) {
-            await deleteNote(selectedNoteId);
+            return runOperation(() => updateNote(selectedNoteId, text), returnDestination, 'updateNoteError');
         }
-    }, returnDestination);
+        return runOperation(() => addNote(text), returnDestination, 'createNoteError');
+    };
 
-    const handleArchive = () => runOperation(async () => {
+    const handleDeleteConfirmed = async () => {
         if (selectedNoteId) {
-            await archiveNote(selectedNoteId);
+            await runOperation(() => deleteNote(selectedNoteId), returnDestination, 'deleteNoteError');
         }
-    }, routes.archived);
+    };
 
-    const handleShare = () => {
-        if (selectedNote) {
-            void shareNote(selectedNote);
+    const handleArchive = async () => {
+        if (selectedNoteId) {
+            await runOperation(() => archiveNote(selectedNoteId), routes.archived, 'archiveNoteError');
+        }
+    };
+
+    const handleShare = async () => {
+        if (!selectedNote || busy.current || !active.current) return;
+        const version = navigationVersion.current;
+        busy.current = true;
+        setPending(true);
+        setError("");
+        try {
+            await shareNote(selectedNote);
+        } catch (error) {
+            if (mounted.current && active.current && navigationVersion.current === version) {
+                setError(error instanceof ShareUnsupportedError ? 'shareUnsupported' : 'shareNoteError');
+            }
+        } finally {
+            busy.current = false;
+            if (mounted.current) setPending(false);
         }
     };
 

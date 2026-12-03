@@ -19,19 +19,20 @@ const requestDelete = () => fireEvent.click(screen.getByRole('button', { name: /
 const confirm = () => fireEvent.click(screen.getByRole('button', { name: 'Confirm deletion' }));
 describe('ArchivedNoteListPage', () => {
   beforeEach(() => navigate.mockClear());
-  it('renders an empty state', () => { setup([]); expect(screen.getByText(/no notes yet/i)).toBeInTheDocument(); });
+  it('renders an empty state', () => { setup([]); expect(screen.getByText(/no archived notes yet/i)).toBeInTheDocument(); });
   it('selects and navigates to the editor', () => { setup(); fireEvent.click(screen.getByText(note.text)); expect(navigate).toHaveBeenCalledWith('/editor/1'); });
   it('cancels deletion without calling the mutation', () => { const { deletePermanently } = setup(); requestDelete(); expect(screen.getByRole('dialog')).toBeInTheDocument(); fireEvent.click(screen.getByRole('button', { name: 'Cancel confirmation' })); expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); expect(deletePermanently).not.toHaveBeenCalled(); });
   it('awaits confirmed deletion and disables further requests', async () => {
     let finish!: () => void;
     const mutation = vi.fn<(id: string) => Promise<void>>(() => new Promise<void>(resolve => { finish = resolve; }));
     setup([note], mutation); requestDelete(); expect(mutation).not.toHaveBeenCalled(); confirm();
+    confirm(); expect(mutation).toHaveBeenCalledTimes(1);
     expect(mutation).toHaveBeenCalledWith('1'); expect(screen.getByRole('button', { name: /delete permanently/i })).toBeDisabled();
     await act(async () => { finish(); }); expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); expect(screen.getByRole('button', { name: /delete permanently/i })).toBeEnabled();
   });
   it('reports failure and allows retry', async () => {
     const mutation = vi.fn<(id: string) => Promise<void>>().mockRejectedValueOnce(new Error('Offline')).mockResolvedValueOnce(undefined);
-    setup([note], mutation); requestDelete(); confirm(); expect(await screen.findByRole('alert')).toHaveTextContent('Unable to delete note');
+    setup([note], mutation); requestDelete(); confirm(); expect(await screen.findByRole('alert')).toHaveTextContent('Unable to permanently delete note');
     requestDelete(); confirm(); await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument()); expect(screen.queryByRole('alert')).not.toBeInTheDocument(); expect(mutation).toHaveBeenCalledTimes(2);
   });
 });

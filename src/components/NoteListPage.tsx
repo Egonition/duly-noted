@@ -1,8 +1,11 @@
 import { routes } from '../routing/routes';
-import React from 'react';
+import React, { useRef, useState } from 'react';
+import ErrorMessage from './ErrorMessage';
+import { ShareUnsupportedError } from '../utils/shareContent';
 import { IonFab, IonFabButton, IonIcon } from '@ionic/react';
 import PageLayout from './PageLayout';
 import EmptyState from './EmptyState';
+import NoteQueryStatus from './NoteQueryStatus';
 import NoteCard from './NoteCard';
 import NoteListItem from './NoteListItem';
 import { useNoteContext } from '../context/useNoteContext';
@@ -17,9 +20,28 @@ interface NoteListPageProps {
 }
 
 const NoteListPage: React.FC<NoteListPageProps> = ({ notes }) => {
-  const { shareAllNotes } = useNoteContext();
+  const { shareAllNotes, hasLoaded, loading, queryError } = useNoteContext();
   const { t } = useTranslation();
   const navigate = useNavigate();
+
+  const busy = useRef(false);
+  const [sharing, setSharing] = useState(false);
+  const [shareError, setShareError] = useState<"shareAllNotesError" | "shareUnsupported" | "">("");
+
+  const handleShareAll = async () => {
+    if (busy.current || !hasLoaded || notes.length === 0) return;
+    busy.current = true;
+    setSharing(true);
+    setShareError("");
+    try {
+      await shareAllNotes();
+    } catch (error) {
+      setShareError(error instanceof ShareUnsupportedError ? 'shareUnsupported' : 'shareAllNotesError');
+    } finally {
+      busy.current = false;
+      setSharing(false);
+    }
+  };
 
   const handleAddNote = () => {
     navigate(routes.newNote);
@@ -32,8 +54,10 @@ const NoteListPage: React.FC<NoteListPageProps> = ({ notes }) => {
   return (
     <PageLayout title={t("noteListTitle")} condensed>
       <div className="noteListPage" style={{ padding: '16px' }}>
+        <NoteQueryStatus />
+        <ErrorMessage message={shareError ? t(shareError) : ""} />
         {notes.length === 0 ? (
-          <EmptyState message={t("noNotesYet")} />
+          hasLoaded && !loading && !queryError && <EmptyState message={t("noNotesYet")} />
         ) : (
           notes.map(note => (
             <NoteCard
@@ -56,7 +80,7 @@ const NoteListPage: React.FC<NoteListPageProps> = ({ notes }) => {
       </IonFab>
 
       <IonFab horizontal="start" vertical="bottom" slot="fixed" style={{ bottom: '72px' }}>
-        <IonFabButton onClick={shareAllNotes}>
+        <IonFabButton onClick={handleShareAll} disabled={sharing || !hasLoaded || notes.length === 0}>
           <IonIcon icon={shareOutline} />
         </IonFabButton>
       </IonFab>

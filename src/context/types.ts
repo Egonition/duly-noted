@@ -3,6 +3,9 @@ import type { Note } from "../types/note";
 export interface NoteContextType {
     loading: boolean;
     queryError: boolean;
+    hasLoaded: boolean;
+    refreshing: boolean;
+    retryNotes: () => Promise<void>;
     notes: Note[];
     activeNotes: Note[];
     archivedNotes: Note[];

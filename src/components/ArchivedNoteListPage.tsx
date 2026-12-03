@@ -1,7 +1,8 @@
 import { routes } from '../routing/routes';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import PageLayout from './PageLayout';
 import EmptyState from './EmptyState';
+import NoteQueryStatus from './NoteQueryStatus';
 import ErrorMessage from './ErrorMessage';
 import ConfirmDialog from './ConfirmDialog';
 import { useNoteContext } from '../context/useNoteContext';
@@ -12,22 +13,24 @@ import type { Note } from "../types/note";
 import ArchivedNoteListItem from "./ArchivedNoteListItem";
 
 export default function ArchivedNoteListPage({ notes }: { notes: Note[] }) {
-  const { deletePermanently } = useNoteContext();
+  const { deletePermanently, hasLoaded, loading, queryError } = useNoteContext();
   const navigate = useNavigate();
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
   const [noteToDelete, setNoteToDelete] = useState<string | null>(null);
   const { t } = useTranslation();
 
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(false);
+  const busy = useRef(false);
 
   const handleDeleteConfirmed = async () => {
-    if (!noteToDelete || pending) return;
+    if (!noteToDelete || busy.current) return;
+    busy.current = true;
     setPending(true);
-    setError("");
+    setError(false);
     try { await deletePermanently(noteToDelete); }
-    catch { setError("Unable to delete note. Please try again."); }
-    finally { setPending(false); setNoteToDelete(null); setShowDeleteAlert(false); }
+    catch { setError(true); }
+    finally { busy.current = false; setPending(false); setNoteToDelete(null); setShowDeleteAlert(false); }
   };
 
   const handleSelectNote = (noteId: string) => {
@@ -35,16 +38,18 @@ export default function ArchivedNoteListPage({ notes }: { notes: Note[] }) {
   };
 
   const handleDeleteRequest = (id: string) => {
+    if (busy.current) return;
     setNoteToDelete(id);
     setShowDeleteAlert(true);
   };
 
   return (
     <PageLayout title={t("archivedNotesTitle")}>
-      <ErrorMessage message={error} />
+      <ErrorMessage message={error ? t("deletePermanentlyError") : ""} />
       <div className="noteListPage" style={{ padding: '16px' }}>
+        <NoteQueryStatus />
         {notes.length === 0 ? (
-          <EmptyState message={t("noNotesYet")} />
+          hasLoaded && !loading && !queryError && <EmptyState message={t("noArchivedNotes")} />
         ) : (
           notes.map(note => (
             <ArchivedNoteListItem

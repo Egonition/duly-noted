@@ -57,7 +57,7 @@ describe('NoteEditPage', () => {
         render(view(makeNoteContext({ addNote })));
         fireEvent.change(draft(), { target: { value: 'Retry draft' } });
         fireEvent.click(save());
-        expect(await screen.findByRole('alert')).toHaveTextContent('Unable to complete note operation');
+        expect(await screen.findByRole('alert')).toHaveTextContent('Unable to create note');
         expect(draft()).toHaveValue('Retry draft');
         expect(navigate).not.toHaveBeenCalled();
         fireEvent.click(save());
@@ -141,6 +141,64 @@ describe('NoteEditPage', () => {
         fireEvent.click(save());
         unmount();
         await act(async () => { finish(); });
+        expect(navigate).not.toHaveBeenCalled();
+    });
+    it('reports update failure, preserves the draft and clears the error on retry', async () => {
+        let finish!: () => void;
+        const updateNote = vi.fn<(id: string, text: string) => Promise<void>>()
+            .mockRejectedValueOnce(new Error('Private server detail'))
+            .mockImplementationOnce(() => new Promise<void>(resolve => { finish = resolve; }));
+        render(view({ ...edit(), updateNote }, '1'));
+        fireEvent.change(draft(), { target: { value: 'Changed' } });
+        fireEvent.click(save());
+        expect(await screen.findByRole('alert')).toHaveTextContent('Unable to save changes');
+        expect(screen.getByRole('alert')).not.toHaveTextContent('Private server detail');
+        expect(draft()).toHaveValue('Changed');
+        expect(navigate).not.toHaveBeenCalled();
+        fireEvent.click(save());
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+        await act(async () => { finish(); });
+        expect(navigate).toHaveBeenCalledWith('/notes');
+    });
+
+    it('reports archive failure and retains the draft', async () => {
+        const archiveNote = vi.fn<(id: string) => Promise<void>>().mockRejectedValue(new Error('Offline'));
+        render(view({ ...edit(), archiveNote }, '1'));
+        fireEvent.change(draft(), { target: { value: 'Unsaved' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Archive' }));
+        expect(await screen.findByRole('alert')).toHaveTextContent('Unable to archive note');
+        expect(draft()).toHaveValue('Unsaved');
+        expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it('reports deletion failure when saving an empty existing note', async () => {
+        const deleteNote = vi.fn<(id: string) => Promise<void>>().mockRejectedValue(new Error('Offline'));
+        render(view({ ...edit(), deleteNote }, '1'));
+        fireEvent.change(draft(), { target: { value: '' } });
+        fireEvent.click(save());
+        expect(await screen.findByRole('alert')).toHaveTextContent('Unable to delete note');
+        expect(draft()).toHaveValue('');
+        expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it('suppresses a mutation error after leaving the editor', async () => {
+        let fail!: (reason: Error) => void;
+        const addNote = vi.fn(() => new Promise<void>((_, reject) => { fail = reject; }));
+        render(view(makeNoteContext({ addNote })));
+        fireEvent.change(draft(), { target: { value: 'Pending draft' } });
+        fireEvent.click(save());
+        act(() => { lifecycle.leave(); lifecycle.enter(); });
+        await act(async () => { fail(new Error('Offline')); });
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+        expect(navigate).not.toHaveBeenCalled();
+    });
+    it('shows sharing failure without losing the draft or navigating', async () => {
+        const shareNote = vi.fn().mockRejectedValue(new Error('Failed'));
+        render(view({ ...edit(), shareNote }, '1'));
+        fireEvent.change(draft(), { target: { value: 'Unsaved' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+        expect(await screen.findByRole('alert')).toHaveTextContent('Unable to share note');
+        expect(draft()).toHaveValue('Unsaved');
         expect(navigate).not.toHaveBeenCalled();
     });
 });
