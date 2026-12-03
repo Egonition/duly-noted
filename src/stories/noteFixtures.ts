@@ -8,16 +8,12 @@ export function makeNote(id: string, text: string): Note {
 
 export function makeNoteContext(overrides: Partial<NoteContextType> = {}): NoteContextType {
     const notes = overrides.notes ?? [];
-    const selection = overrides.selection ?? { mode: "none" };
     return {
+        loading: false,
+        queryError: false,
         notes,
-        selection,
-        selectedNote: selection.mode === "edit" ? notes.find(note => note.id === selection.noteId) : undefined,
         activeNotes: notes.filter(note => !note.archived),
         archivedNotes: notes.filter(note => note.archived),
-        selectNote: () => {},
-        startNewNote: () => {},
-        clearNote: () => {},
         addNote: async () => {},
         updateNote: async () => {},
         deleteNote: async () => {},

@@ -1,19 +1,14 @@
-import { useState } from "react";
 import type { ReactNode } from "react";
 import { useQuery, useMutation } from "@apollo/client/react";
 import { GET_ALL_NOTES, CREATE_NOTE, UPDATE_NOTE, DELETE_NOTE } from "../graphql/notes";
 import { NoteContext } from "./NoteContext";
-import type { NoteSelection } from "./types";
 import type { Note } from "../types/note";
 
 export function NoteProvider({ children }: { children: ReactNode }) {
-    const [selection, setSelection] = useState<NoteSelection>({ mode: "none" });
-    const { data } = useQuery(GET_ALL_NOTES);
+    const { data, loading, error } = useQuery(GET_ALL_NOTES);
     const notes = data?.notes ?? [];
     const activeNotes = notes.filter(note => !note.archived);
     const archivedNotes = notes.filter(note => note.archived);
-    const selectedNote = selection.mode === "edit"
-        ? notes.find(note => note.id === selection.noteId) : undefined;
 
     const [createNoteMutation] = useMutation(CREATE_NOTE, {
         update(cache, { data }) {
@@ -36,9 +31,6 @@ export function NoteProvider({ children }: { children: ReactNode }) {
         },
     });
 
-    const selectNote = (id: string) => setSelection({ mode: "edit", noteId: id });
-    const startNewNote = () => setSelection({ mode: "create" });
-    const clearNote = () => setSelection({ mode: "none" });
 
     const addNote = async (text: string) => {
         const trimmedText = text.trim();
@@ -103,8 +95,8 @@ export function NoteProvider({ children }: { children: ReactNode }) {
     };
 
     return (
-        <NoteContext.Provider value={{ notes, activeNotes, archivedNotes, selection,
-            selectedNote, selectNote, startNewNote, clearNote, addNote, updateNote,
+        <NoteContext.Provider value={{ loading, queryError: Boolean(error), notes, activeNotes, archivedNotes,
+            addNote, updateNote,
             deleteNote, archiveNote, deletePermanently, shareNote, shareAllNotes }}>
             {children}
         </NoteContext.Provider>

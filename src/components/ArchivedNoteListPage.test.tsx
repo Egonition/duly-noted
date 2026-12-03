@@ -12,22 +12,19 @@ vi.mock('./PageLayout', () => ({ default: ({ children, title }: { children: Reac
 vi.mock('./ConfirmDialog', () => ({ default: ({ isOpen, onDidDismiss, onConfirm }: { isOpen: boolean; onDidDismiss: () => void; onConfirm: () => void | Promise<void> }) => isOpen ? <div role="dialog"><button onClick={onDidDismiss}>Cancel confirmation</button><button onClick={() => { void onConfirm(); }}>Confirm deletion</button></div> : null }));
 const note = { ...makeNote('1', 'Archived example'), archived: true };
 function setup(notes = [note], deletePermanently = vi.fn<(id: string) => Promise<void>>().mockResolvedValue(undefined)) {
-  const selectNote = vi.fn();
-  render(<NoteContext.Provider value={makeNoteContext({ notes, selectNote, deletePermanently })}><ArchivedNoteListPage notes={notes} /></NoteContext.Provider>);
-  return { selectNote, deletePermanently };
+  render(<NoteContext.Provider value={makeNoteContext({ notes, deletePermanently })}><ArchivedNoteListPage notes={notes} /></NoteContext.Provider>);
+  return { deletePermanently };
 }
 const requestDelete = () => fireEvent.click(screen.getByRole('button', { name: /delete permanently/i }));
 const confirm = () => fireEvent.click(screen.getByRole('button', { name: 'Confirm deletion' }));
 describe('ArchivedNoteListPage', () => {
   beforeEach(() => navigate.mockClear());
   it('renders an empty state', () => { setup([]); expect(screen.getByText(/no notes yet/i)).toBeInTheDocument(); });
-  it('selects and navigates to the editor', () => { const { selectNote } = setup(); fireEvent.click(screen.getByText(note.text)); expect(selectNote).toHaveBeenCalledWith('1'); expect(navigate).toHaveBeenCalledWith('/tab2'); });
+  it('selects and navigates to the editor', () => { setup(); fireEvent.click(screen.getByText(note.text)); expect(navigate).toHaveBeenCalledWith('/editor/1'); });
   it('cancels deletion without calling the mutation', () => { const { deletePermanently } = setup(); requestDelete(); expect(screen.getByRole('dialog')).toBeInTheDocument(); fireEvent.click(screen.getByRole('button', { name: 'Cancel confirmation' })); expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); expect(deletePermanently).not.toHaveBeenCalled(); });
   it('awaits confirmed deletion and disables further requests', async () => {
     let finish!: () => void;
-    const mutation = vi.fn<(id: string) => Promise<void>>(
-        () => new Promise<void>(resolve => { finish = resolve; })
-    );
+    const mutation = vi.fn<(id: string) => Promise<void>>(() => new Promise<void>(resolve => { finish = resolve; }));
     setup([note], mutation); requestDelete(); expect(mutation).not.toHaveBeenCalled(); confirm();
     expect(mutation).toHaveBeenCalledWith('1'); expect(screen.getByRole('button', { name: /delete permanently/i })).toBeDisabled();
     await act(async () => { finish(); }); expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); expect(screen.getByRole('button', { name: /delete permanently/i })).toBeEnabled();

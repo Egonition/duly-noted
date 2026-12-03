@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate, Route } from 'react-router-dom';
+import { Navigate, Route, useParams } from 'react-router-dom';
 import {
   IonApp,
   IonIcon,
@@ -12,9 +12,11 @@ import {
 } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
 import { ellipse, square, triangle } from 'ionicons/icons';
-import Tab1 from './pages/Tab1';
-import Tab2 from './pages/Tab2';
-import Tab3 from './pages/Tab3';
+import NotesPage from './pages/NotesPage';
+import EditorPage from './pages/EditorPage';
+import ArchivedPage from './pages/ArchivedPage';
+import NotFoundPage from './pages/NotFoundPage';
+import { routes } from './routing/routes';
 import {
     ApolloClient,
     HttpLink,
@@ -22,7 +24,6 @@ import {
 import { createNoteCache } from "./graphql/cache";
 import { ApolloProvider } from "@apollo/client/react";
 import { NoteProvider } from './context/NoteProvider';
-import { useNoteContext } from './context/useNoteContext';
 import { useTranslation } from 'react-i18next';
 
 /* Core CSS required for Ionic components to work properly */
@@ -63,30 +64,40 @@ const client = new ApolloClient({
     cache: createNoteCache()
 });
 
+function LegacyEditorRedirect() {
+  const { id } = useParams<{ id: string }>();
+  return <Navigate to={id ? routes.editNote(id) : routes.newNote} replace />;
+}
+
 const AppTabs: React.FC = () => {
-  const { clearNote } = useNoteContext();
   const { t } = useTranslation();
 
   return (
     <IonTabs>
       <IonRouterOutlet>
-        <Route path="/tab1" element={<Tab1 />} />
-        <Route path="/tab2/:id" element={<Tab2 />} />
-        <Route path="/tab2" element={<Tab2 />} />
-        <Route path="/tab3" element={<Tab3 />} />
-        <Route path="/" element={<Navigate to="/tab1" replace />} />
+        <Route path={routes.notes} element={<NotesPage />} />
+        <Route path={routes.newNote} element={<EditorPage />} />
+        <Route path={routes.editNotePattern} element={<EditorPage />} />
+        <Route path={routes.archived} element={<ArchivedPage />} />
+        <Route path="/tab1" element={<Navigate to={routes.notes} replace />} />
+        <Route path="/tab2" element={<Navigate to={routes.newNote} replace />} />
+        <Route path="/tab2/:id" element={<LegacyEditorRedirect />} />
+        <Route path="/tab3" element={<Navigate to={routes.archived} replace />} />
+        <Route path="/editor" element={<Navigate to={routes.newNote} replace />} />
+        <Route path="/" element={<Navigate to={routes.notes} replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </IonRouterOutlet>
 
       <IonTabBar slot="bottom">
-        <IonTabButton tab="tab1" href="/tab1" onClick={clearNote}>
+        <IonTabButton tab="notes" href={routes.notes}>
           <IonIcon aria-hidden="true" icon={triangle} />
           <IonLabel>{t("noteListTitle")}</IonLabel>
         </IonTabButton>
-        <IonTabButton tab="tab2" href="/tab2">
+        <IonTabButton tab="editor" href={routes.newNote}>
           <IonIcon aria-hidden="true" icon={ellipse} />
           <IonLabel>{t("addNewNote")}</IonLabel>
         </IonTabButton>
-        <IonTabButton tab="tab3" href="/tab3" onClick={clearNote}>
+        <IonTabButton tab="archived" href={routes.archived}>
           <IonIcon aria-hidden="true" icon={square} />
           <IonLabel>{t("archivedNotesTitle")}</IonLabel>
         </IonTabButton>

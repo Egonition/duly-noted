@@ -32,20 +32,14 @@ async function setup(mocks: MockedResponse[] = []) {
 describe('NoteProvider', () => {
     it('initializes and derives active and archived collections', async () => {
         const { result } = await setup();
-        expect(result.current.selection).toEqual({ mode: 'none' });
-        expect(result.current.selectedNote).toBeUndefined();
         expect(result.current.activeNotes).toEqual([first]);
         expect(result.current.archivedNotes).toEqual([second]);
     });
-    it('selects, creates and clears selection', async () => {
+    it('exposes note data without mutable selection state', async () => {
         const { result } = await setup();
-        act(() => result.current.selectNote('1'));
-        expect(result.current.selectedNote).toEqual(first);
-        act(() => result.current.startNewNote());
-        expect(result.current.selection).toEqual({ mode: 'create' });
-        expect(result.current.selectedNote).toBeUndefined();
-        act(() => result.current.clearNote());
-        expect(result.current.selection).toEqual({ mode: 'none' });
+        expect(result.current.notes).toEqual([first, second]);
+        expect(result.current).not.toHaveProperty('selection');
+        expect(result.current).not.toHaveProperty('selectNote');
     });
     it('inserts a created note without refetching', async () => {
         const { result, queryResult } = await setup([{ request: { query: CREATE_NOTE, variables: { note: { text: 'Third', archived: false } } }, result: { data: { createNote: third } } }]);
@@ -53,12 +47,10 @@ describe('NoteProvider', () => {
         expect(result.current.notes).toEqual([first, second, third]);
         expect(queryResult).toHaveBeenCalledTimes(1);
     });
-    it('normalizes updates and derives updated selection without refetching', async () => {
+    it('normalizes updates without refetching', async () => {
         const updated = { ...first, text: 'Changed' };
         const { result, queryResult } = await setup([{ request: { query: UPDATE_NOTE, variables: { id: '1', note: { text: 'Changed' } } }, result: { data: { updateNote: updated } } }]);
-        act(() => result.current.selectNote('1'));
         await act(async () => { await result.current.updateNote('1', 'Changed'); });
-        expect(result.current.selectedNote).toEqual(updated);
         expect(result.current.notes).toEqual([updated, second]);
         expect(queryResult).toHaveBeenCalledTimes(1);
     });
@@ -77,11 +69,33 @@ describe('NoteProvider', () => {
         expect(result.current.archivedNotes).toEqual([]);
         expect(queryResult).toHaveBeenCalledTimes(1);
     });
-    it('preserves selection and cached notes after a failed mutation', async () => {
+    it('preserves cached notes after a failed mutation', async () => {
         const { result } = await setup([{ request: { query: UPDATE_NOTE, variables: { id: '1', note: { text: 'Changed' } } }, error: new Error('Offline') }]);
-        act(() => result.current.selectNote('1'));
         await act(async () => { await expect(result.current.updateNote('1', 'Changed')).rejects.toThrow('Offline'); });
-        expect(result.current.selectedNote).toEqual(first);
         expect(result.current.notes).toEqual([first, second]);
+    });
+    it('exposes initial loading and clears it after success', async () => {
+        const wrapper = ({ children }: { children: ReactNode }) => (
+            <MockedProvider cache={createNoteCache()} mocks={[{ request: { query: GET_ALL_NOTES }, delay: 100, result: { data: { notes: [first] } } }]}>
+                <NoteProvider>{children}</NoteProvider>
+            </MockedProvider>
+        );
+        const { result } = renderHook(() => useNoteContext(), { wrapper });
+        expect(result.current.loading).toBe(true);
+        expect(result.current.queryError).toBe(false);
+        await waitFor(() => expect(result.current.loading).toBe(false));
+        expect(result.current.notes).toEqual([first]);
+        expect(result.current.queryError).toBe(false);
+    });
+    it('exposes a failed initial query', async () => {
+        const wrapper = ({ children }: { children: ReactNode }) => (
+            <MockedProvider cache={createNoteCache()} mocks={[{ request: { query: GET_ALL_NOTES }, error: new Error('Offline') }]}>
+                <NoteProvider>{children}</NoteProvider>
+            </MockedProvider>
+        );
+        const { result } = renderHook(() => useNoteContext(), { wrapper });
+        await waitFor(() => expect(result.current.queryError).toBe(true));
+        expect(result.current.loading).toBe(false);
+        expect(result.current.notes).toEqual([]);
     });
 });

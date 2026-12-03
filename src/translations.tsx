@@ -2,6 +2,15 @@ const translations = {
   en: {
     translation: {
       noteListTitle: "Notes",
+      loadingNote: "Loading note...",
+      loadingNoteMessage: "Retrieving your note. Please wait.",
+      noteNotFound: "Note not found",
+      noteNotFoundMessage: "This note does not exist or may have been deleted.",
+      noteLoadError: "Unable to load note",
+      noteLoadErrorMessage: "Unable to retrieve your note. Please try again.",
+      pageNotFound: "Page not found",
+      pageNotFoundMessage: "The requested page does not exist.",
+      returnToNotes: "Return to Notes",
       addNewNote: "Edit",
       archivedNotesTitle: "Archived",
       noNotesYet: "No notes yet. Click the + button to create one!",
@@ -21,6 +30,15 @@ const translations = {
   es: {
     translation: {
       noteListTitle: "Notas",
+      loadingNote: "Cargando nota...",
+      loadingNoteMessage: "Recuperando tu nota. Espera un momento.",
+      noteNotFound: "Nota no encontrada",
+      noteNotFoundMessage: "Esta nota no existe o puede haber sido eliminada.",
+      noteLoadError: "No se pudo cargar la nota",
+      noteLoadErrorMessage: "No se pudo recuperar tu nota. Inténtalo de nuevo.",
+      pageNotFound: "Página no encontrada",
+      pageNotFoundMessage: "La página solicitada no existe.",
+      returnToNotes: "Volver a Notas",
       addNewNote: "Editar",
       archivedNotesTitle: "Archivadas",
       noNotesYet: "No hay notas todavía. ¡Haz clic en el botón + para crear una!",

@@ -1,22 +1,28 @@
+import type { Note } from '../types/note';
 import { useState } from 'react';
 import ConfirmDialog from './ConfirmDialog';
 import ErrorMessage from './ErrorMessage';
-import EmptyState from './EmptyState';
+import RouteStatus from './RouteStatus';
+import { useNoteContext } from '../context/useNoteContext';
 import { useTranslation } from 'react-i18next';
 import { useNoteEditor } from '../hooks/useNoteEditor';
 import NoteEditorActions from './NoteEditorActions';
 
-export default function NoteEditor({ initialText }: { initialText: string }) {
+export default function NoteEditor({ noteId, note }: { noteId: string | undefined; note: Note | undefined }) {
   const {
     selectedNoteId, isNewNote, noteText, setNoteText, pending, error,
-    hasNotes, showEmptyState, goBack, handleSave, handleDeleteConfirmed,
+    showEmptyState, goBack, handleSave, handleDeleteConfirmed,
     handleArchive, handleShare,
-  } = useNoteEditor(initialText);
+  } = useNoteEditor(noteId, note);
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
   const { t } = useTranslation();
 
+  const { loading, queryError } = useNoteContext();
+
   if (showEmptyState) {
-    return <EmptyState editor message={!hasNotes ? t("noNotesYet") : t("selectNoteToEdit")} />;
+    if (queryError) return <RouteStatus kind="error" />;
+    if (loading) return <RouteStatus kind="loading" />;
+    return <RouteStatus kind="missing" />;
   }
 
   return (

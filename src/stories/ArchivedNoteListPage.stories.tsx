@@ -9,7 +9,7 @@ const meta = {
   component: ArchivedNoteListPage,
   tags: ['autodocs'],
   args: { notes: [] },
-  decorators: [(Story, { args }) => <NoteContext.Provider value={makeNoteContext({ notes: args.notes, selectNote: fn(), deletePermanently: fn(async () => {}) })}><Story /></NoteContext.Provider>],
+  decorators: [(Story, { args }) => <NoteContext.Provider value={makeNoteContext({ notes: args.notes, deletePermanently: fn(async () => {}) })}><Story /></NoteContext.Provider>],
 } satisfies Meta<typeof ArchivedNoteListPage>;
 
 export default meta;

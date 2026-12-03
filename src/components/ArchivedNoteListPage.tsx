@@ -1,3 +1,4 @@
+import { routes } from '../routing/routes';
 import { useState } from 'react';
 import PageLayout from './PageLayout';
 import EmptyState from './EmptyState';
@@ -11,7 +12,7 @@ import type { Note } from "../types/note";
 import ArchivedNoteListItem from "./ArchivedNoteListItem";
 
 export default function ArchivedNoteListPage({ notes }: { notes: Note[] }) {
-  const { deletePermanently, selectNote } = useNoteContext();
+  const { deletePermanently } = useNoteContext();
   const navigate = useNavigate();
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
   const [noteToDelete, setNoteToDelete] = useState<string | null>(null);
@@ -30,8 +31,7 @@ export default function ArchivedNoteListPage({ notes }: { notes: Note[] }) {
   };
 
   const handleSelectNote = (noteId: string) => {
-    selectNote(noteId);
-    navigate('/tab2');
+    navigate(routes.editNote(noteId));
   };
 
   const handleDeleteRequest = (id: string) => {

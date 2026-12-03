@@ -28,33 +28,53 @@ const withMockContext =
 
 // Short Note
 export const ShortText: Story = {
-    args: {},
+    args: { noteId: "1" },
     decorators: [
         withMockContext({
             notes: [makeNote('1', 'This is a short note.')],
-            selection: { mode: "edit", noteId: "1" },
+
         }),
     ],
 };
 
 // Long Note
 export const LongText: Story = {
-    args: {},
+    args: { noteId: "2" },
     decorators: [
         withMockContext({
             notes: [makeNote('2', 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.')],
-            selection: { mode: "edit", noteId: "2" },
+
         }),
     ],
 };
 
 // Empty Note
 export const EmptyText: Story = {
-    args: {},
+    args: { noteId: "3" },
     decorators: [
         withMockContext({
             notes: [makeNote('3', '')],
-            selection: { mode: "edit", noteId: "3" },
+
         }),
     ],
+};
+
+export const Loading: Story = {
+    args: { noteId: '1' },
+    decorators: [withMockContext({ loading: true })],
+};
+
+export const MissingNote: Story = {
+    args: { noteId: 'missing' },
+    decorators: [withMockContext({})],
+};
+
+export const QueryError: Story = {
+    args: { noteId: '1' },
+    decorators: [withMockContext({ queryError: true })],
+};
+
+export const ArchivedNote: Story = {
+    args: { noteId: '1' },
+    decorators: [withMockContext({ notes: [{ ...makeNote('1', 'An archived note.'), archived: true }] })],
 };

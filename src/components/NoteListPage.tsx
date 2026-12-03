@@ -1,3 +1,4 @@
+import { routes } from '../routing/routes';
 import React from 'react';
 import { IonFab, IonFabButton, IonIcon } from '@ionic/react';
 import PageLayout from './PageLayout';
@@ -16,18 +17,16 @@ interface NoteListPageProps {
 }
 
 const NoteListPage: React.FC<NoteListPageProps> = ({ notes }) => {
-  const { selectNote, startNewNote, shareAllNotes } = useNoteContext();
+  const { shareAllNotes } = useNoteContext();
   const { t } = useTranslation();
   const navigate = useNavigate();
 
   const handleAddNote = () => {
-    startNewNote();
-    navigate('/tab2');
+    navigate(routes.newNote);
   };
 
   const handleSelectNote = (noteId: string) => {
-    selectNote(noteId);
-    navigate(`/tab2/${noteId}`);
+    navigate(routes.editNote(noteId));
   };
 
   return (
